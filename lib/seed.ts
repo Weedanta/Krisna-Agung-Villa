@@ -187,7 +187,7 @@ export const seedProperties: Property[] = [
     extraCosts: saleCostsFreehold,
     rentalNightlyIdr: 3_200_000,
     rentalOccupancyPct: 55,
-    rentalSourceNote: "Based on 2025 bookings of three comparable Lovina villas. Not a guarantee of income.",
+    rentalSourceNote: "Based on 2025 bookings of three comparable Lovina villas.",
     availableFrom: null,
     minimumStay: null,
     included: [],
