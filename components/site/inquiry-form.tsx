@@ -1,7 +1,7 @@
 "use client";
 
 import Script from "next/script";
-import { useActionState, useEffect, useId, useRef, useState, startTransition, type FormEvent } from "react";
+import { useActionState, useEffect, useId, useRef, useState, useSyncExternalStore, startTransition, type FormEvent } from "react";
 import { CheckCircle2Icon, Loader2Icon } from "lucide-react";
 import { submitInquiry, type InquiryState } from "@/app/actions/inquiry";
 import { HONEYPOT_FIELD, TIMELINES, validateInquiry } from "@/lib/inquiry-schema";
@@ -26,6 +26,8 @@ const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 function localToday() {
   return new Intl.DateTimeFormat("en-CA").format(new Date());
 }
+
+const noopSubscribe = () => () => {};
 
 type Chip = { label: string; intent: InquiryIntent; message: string };
 
@@ -52,12 +54,11 @@ export function InquiryForm({
   const [intent, setIntent] = useState<InquiryIntent>(defaultIntent);
   const [message, setMessage] = useState("");
   const [clientErrors, setClientErrors] = useState<Record<string, string>>({});
-  const [timezone, setTimezone] = useState("");
-  const [today, setToday] = useState("");
+  // Browser-only values: empty during server render, filled in after hydration.
+  const timezone = useSyncExternalStore(noopSubscribe, () => Intl.DateTimeFormat().resolvedOptions().timeZone, () => "");
+  const today = useSyncExternalStore(noopSubscribe, localToday, () => "");
 
   useEffect(() => {
-    setTimezone(Intl.DateTimeFormat().resolvedOptions().timeZone);
-    setToday(localToday());
     const onAsk = (e: Event) => {
       const { intent: i, message: m } = (e as CustomEvent<AskDetail>).detail;
       setIntent(i);
@@ -68,14 +69,6 @@ export function InquiryForm({
     window.addEventListener(ASK_EVENT, onAsk);
     return () => window.removeEventListener(ASK_EVENT, onAsk);
   }, []);
-
-  useEffect(() => {
-    if (state.status === "success") {
-      formRef.current?.reset();
-      setMessage("");
-      setIntent(defaultIntent);
-    }
-  }, [state, defaultIntent]);
 
   const errors = { ...state.fieldErrors, ...clientErrors };
   const err = (field: string) => errors[field];
