@@ -6,12 +6,23 @@ import { formatArea, LISTING_LABEL, ownershipBadge } from "@/lib/labels";
 import { Price } from "./currency";
 import { cn } from "@/lib/utils";
 
-export function PropertyBadge({ children, tone = "light" }: { children: React.ReactNode; tone?: "light" | "sold" }) {
+export function PropertyBadge({
+  children,
+  tone = "light",
+  className,
+}: {
+  children: React.ReactNode;
+  tone?: "light" | "sold" | "outline";
+  className?: string;
+}) {
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-full px-3 py-1 text-[0.7rem] font-semibold tracking-[0.12em] uppercase backdrop-blur-md",
-        tone === "sold" ? "bg-destructive text-background" : "bg-background/85 text-foreground",
+        "inline-flex items-center rounded-full px-3 py-1 text-[0.7rem] font-semibold tracking-[0.12em] uppercase",
+        tone === "sold" && "bg-destructive text-background",
+        tone === "light" && "bg-background/85 text-foreground backdrop-blur-md",
+        tone === "outline" && "border border-border bg-card text-foreground",
+        className,
       )}
     >
       {children}

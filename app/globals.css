@@ -236,16 +236,6 @@
   }
 }
 
-/* Pages with a mobile CTA bar: lift the floating WhatsApp button and leave room below the footer. */
-@media (width < 64rem) {
-  body:has([data-mobile-cta]) [data-wa-float] {
-    bottom: 5.5rem;
-  }
-  body:has([data-mobile-cta]) footer {
-    padding-bottom: 4.5rem;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

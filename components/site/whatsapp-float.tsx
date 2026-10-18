@@ -1,8 +1,8 @@
 import { WhatsAppIcon } from "./icons";
 import { cn } from "@/lib/utils";
 
-/** Floating WhatsApp button on every public page (PRD §10). Raised on pages with a mobile CTA bar. */
-export function WhatsAppFloat({ href, raised = false }: { href: string; raised?: boolean }) {
+/** Floating WhatsApp button on every public page (PRD §10). */
+export function WhatsAppFloat({ href }: { href: string }) {
   return (
     <a
       href={href}
@@ -12,7 +12,8 @@ export function WhatsAppFloat({ href, raised = false }: { href: string; raised?:
       data-wa-float
       className={cn(
         "fixed right-5 z-40 grid size-14 place-items-center rounded-full bg-success text-background shadow-soft transition-transform duration-300 hover:scale-105 md:bottom-8 md:right-8",
-        raised ? "bottom-24" : "bottom-5",
+        // Pages with a mobile CTA bar already carry a WhatsApp button there.
+        "bottom-5 max-lg:[body:has([data-mobile-cta])_&]:hidden",
       )}
     >
       <WhatsAppIcon className="size-6" />
