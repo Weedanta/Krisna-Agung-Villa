@@ -144,9 +144,13 @@ async function PropertyDetail({ params }: Pick<PageProps<"/properties/[slug]">, 
         <article className="lg:col-span-8">
           <header>
             <div className="flex flex-wrap gap-2">
-              {sold ? <PropertyBadge tone="sold">Sold</PropertyBadge> : <PropertyBadge>{LISTING_LABEL[property.listingType]}</PropertyBadge>}
-              <PropertyBadge>{TYPE_LABEL[property.propertyType]}</PropertyBadge>
-              {property.ownership && <PropertyBadge>{OWNERSHIP_SHORT[property.ownership]}</PropertyBadge>}
+              {sold ? (
+                <PropertyBadge tone="sold">Sold</PropertyBadge>
+              ) : (
+                <PropertyBadge tone="outline">{LISTING_LABEL[property.listingType]}</PropertyBadge>
+              )}
+              <PropertyBadge tone="outline">{TYPE_LABEL[property.propertyType]}</PropertyBadge>
+              {property.ownership && <PropertyBadge tone="outline">{OWNERSHIP_SHORT[property.ownership]}</PropertyBadge>}
             </div>
             <h1 className="mt-5 text-h1 text-balance">{property.title}</h1>
             <p className="mt-4 flex items-center gap-2 text-muted-foreground">

@@ -8,7 +8,7 @@ import { WhatsAppIcon } from "./icons";
 
 export function Footer({ settings }: { settings: SiteSettings }) {
   return (
-    <footer className="bg-surface-dark text-background/80">
+    <footer className="bg-surface-dark text-background/80 max-lg:[body:has([data-mobile-cta])_&]:pb-20">
       <div className="container-page grid gap-12 py-16 md:grid-cols-12 lg:py-20">
         <div className="md:col-span-5">
           <Logo tone="light" />
