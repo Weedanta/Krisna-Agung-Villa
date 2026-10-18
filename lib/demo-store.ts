@@ -13,4 +13,9 @@ export const demoInquiries = {
   add(inquiry: Inquiry) {
     globalStore.__vkaInquiries!.unshift(inquiry);
   },
+  setStatus(id: string, status: Inquiry["status"]) {
+    const found = globalStore.__vkaInquiries!.find((i) => i.id === id);
+    if (found) found.status = status;
+    return Boolean(found);
+  },
 };
