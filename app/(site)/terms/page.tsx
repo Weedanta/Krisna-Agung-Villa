@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { PageHero } from "@/components/site/page-hero";
-import { Prose } from "@/components/site/prose";
+import { LegalPage } from "@/components/content/legal-page";
 import { getSettings } from "@/lib/data";
 
 export const metadata: Metadata = {
@@ -10,7 +9,7 @@ export const metadata: Metadata = {
 
 export default async function TermsPage() {
   const s = await getSettings();
-  // Draft wording — to be reviewed by the client's legal adviser before launch (PRD OQ8).
+  // Draft wording, to be reviewed by the client's legal adviser before launch (PRD OQ8).
   const text = `By using this website you agree to these terms.
 
 ## Information on listings
@@ -33,14 +32,5 @@ Listings may be sold, rented or withdrawn at any time. We update the site as qui
 
 Questions about these terms: ${s.email}.`;
 
-  return (
-    <>
-      <PageHero eyebrow="Legal" title="Terms of use" intro="Last updated 12 October 2026." />
-      <section className="section-y">
-        <div className="container-page">
-          <Prose text={text} />
-        </div>
-      </section>
-    </>
-  );
+  return <LegalPage title="Terms of use" updated="12 October 2026" text={text} />;
 }

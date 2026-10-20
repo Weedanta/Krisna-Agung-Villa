@@ -77,7 +77,7 @@ export async function submitInquiry(_prev: InquiryState, formData: FormData): Pr
     const { error } = await supabase.from("inquiries").insert(row);
     if (error) {
       console.error("Inquiry insert failed", error);
-      return { status: "error", message: "Something went wrong on our side. Your message wasn't sent — please try again or use WhatsApp." };
+      return { status: "error", message: "Something went wrong on our side. Your message wasn't sent, please try again or use WhatsApp." };
     }
   } else if (isDemoMode) {
     demoInquiries.add({

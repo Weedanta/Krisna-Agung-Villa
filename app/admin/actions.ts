@@ -13,7 +13,7 @@ import type { InquiryStatus } from "@/lib/types";
 
 export type ActionResult = { ok: true; id?: string; message?: string } | { ok: false; message: string; fieldErrors?: Record<string, string> };
 
-const DEMO_MESSAGE = "Demo mode — connect Supabase (see .env.example) to save changes.";
+const DEMO_MESSAGE = "Demo mode. Connect Supabase (see .env.example) to save changes.";
 
 /** Every admin mutation goes through this: the proxy guard is optimistic, this is the real check. */
 async function requireAdmin() {
@@ -65,7 +65,7 @@ export async function saveProperty(input: unknown): Promise<ActionResult> {
   const existing = data.id ? all.find((p) => p.id === data.id) : undefined;
   if (data.id && !existing) return { ok: false, message: "This property no longer exists." };
   if (all.some((p) => p.slug === data.slug && p.id !== data.id)) {
-    return { ok: false, message: "Another property already uses this URL.", fieldErrors: { slug: "Already in use — change it slightly" } };
+    return { ok: false, message: "Another property already uses this URL.", fieldErrors: { slug: "Already in use. Change it slightly." } };
   }
 
   const supabase = await sessionClient();

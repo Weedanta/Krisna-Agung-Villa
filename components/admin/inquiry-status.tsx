@@ -18,7 +18,7 @@ export function InquiryStatusSelect({ id, status }: { id: string; status: Inquir
       aria-label="Inquiry status"
       value={value}
       disabled={pending}
-      className="h-9 w-48"
+      className="h-11 w-full bg-background md:h-10"
       onChange={(e) => {
         const next = e.target.value as InquiryStatus;
         const previous = value;

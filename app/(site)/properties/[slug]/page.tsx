@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { BathIcon, BedDoubleIcon, CalendarIcon, ChevronLeftIcon, HomeIcon, LandPlotIcon, MapPinIcon, SofaIcon } from "lucide-react";
+import { ArrowLeftIcon, ArrowRightIcon, MapPinIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Reveal, ScaleImage, ScrubText, SplitHeading, StackCards } from "@/components/motion";
 import { Gallery } from "@/components/site/gallery";
 import { Price } from "@/components/site/currency";
 import { PropertyBadge, PropertyCard } from "@/components/site/property-card";
@@ -15,11 +17,14 @@ import { WhatsAppIcon } from "@/components/site/icons";
 import { AnswerBlock, CostsBlock, LegalBlock, LocationBlock, OwnershipBlock, RentalPotentialBlock, RentInfoBlock } from "@/components/site/answer-blocks";
 import { AskButton } from "@/components/site/ask";
 import { MobileCtaBar } from "@/components/site/mobile-cta-bar";
+import { SectionNav, type SectionNavItem } from "@/components/listing/section-nav";
+import { ViewingCta } from "@/components/listing/viewing-cta";
 import { getAreas, getPropertyBySlug, getPropertyFaqs, getPublicProperties, getSettings, getSimilarProperties } from "@/lib/data";
-import { amenityLabel, formatArea, FURNISHING_LABEL, LISTING_LABEL, OWNERSHIP_SHORT, TYPE_LABEL } from "@/lib/labels";
+import { amenityLabel, formatArea, formatDriveTime, FURNISHING_LABEL, LISTING_LABEL, OWNERSHIP_LABEL, OWNERSHIP_SHORT, TYPE_LABEL } from "@/lib/labels";
 import { absoluteUrl } from "@/lib/site";
 import { whatsappLink } from "@/lib/whatsapp";
-import type { Property } from "@/lib/types";
+import type { Property, PropertyImage } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
 export async function generateStaticParams() {
   const properties = await getPublicProperties();
@@ -69,6 +74,27 @@ const QUICK_CHIPS = (p: Property) =>
     },
   ].filter(Boolean) as { label: string; intent: "negotiate" | "legal_docs" | "viewing" | "general"; message: string }[];
 
+type KeyFact = { value: string; label: string; note?: string };
+
+/** Up to four headline numbers for the stacked cards in "The property". */
+function keyFacts(p: Property): KeyFact[] {
+  const beach = [...p.nearby].filter((n) => n.kind === "beach").sort((a, b) => a.minutes - b.minutes)[0];
+  return [
+    p.buildingSizeM2 !== null && {
+      value: formatArea(p.buildingSizeM2)!,
+      label: "Built area",
+      note: p.furnishing ? FURNISHING_LABEL[p.furnishing] : undefined,
+    },
+    p.landSizeM2 !== null && {
+      value: formatArea(p.landSizeM2)!,
+      label: "Land",
+      note: p.ownership && p.listingType !== "rent" ? OWNERSHIP_LABEL[p.ownership] : undefined,
+    },
+    beach && { value: formatDriveTime(beach.minutes), label: "To the beach by car", note: beach.place },
+    p.yearBuilt !== null && { value: String(p.yearBuilt), label: "Year built" },
+  ].filter(Boolean) as KeyFact[];
+}
+
 async function PropertyDetail({ params }: Pick<PageProps<"/properties/[slug]">, "params">) {
   const { slug } = await params;
   const property = await getPropertyBySlug(slug);
@@ -82,18 +108,44 @@ async function PropertyDetail({ params }: Pick<PageProps<"/properties/[slug]">, 
   ]);
   const area = areas.find((a) => a.slug === property.areaId);
   const sold = property.status === "sold";
+  const isRent = property.listingType === "rent";
   const url = absoluteUrl(`/properties/${property.slug}`);
-  const wa = whatsappLink(settings.whatsapp, `Hi, I'm interested in ${property.title} – ${url}`);
+  const wa = whatsappLink(settings.whatsapp, `Hi, I'm interested in ${property.title}: ${url}`);
   const paragraphs = property.description.split(/\n{2,}/).filter(Boolean);
+  const location =
+    property.address && area && property.address.includes(area.name)
+      ? property.address
+      : [property.address, area?.name ?? "North Bali"].filter(Boolean).join(", ");
 
   const facts = [
-    property.bedrooms !== null && { icon: BedDoubleIcon, label: "Bedrooms", value: String(property.bedrooms) },
-    property.bathrooms !== null && { icon: BathIcon, label: "Bathrooms", value: String(property.bathrooms) },
-    property.buildingSizeM2 !== null && { icon: HomeIcon, label: "Building", value: formatArea(property.buildingSizeM2)! },
-    property.landSizeM2 !== null && { icon: LandPlotIcon, label: "Land", value: formatArea(property.landSizeM2)! },
-    property.yearBuilt !== null && { icon: CalendarIcon, label: "Built", value: String(property.yearBuilt) },
-    property.furnishing !== null && { icon: SofaIcon, label: "Furnishing", value: FURNISHING_LABEL[property.furnishing] },
-  ].filter(Boolean) as { icon: typeof BedDoubleIcon; label: string; value: string }[];
+    property.bedrooms !== null && { label: property.bedrooms === 1 ? "Bedroom" : "Bedrooms", value: String(property.bedrooms) },
+    property.bathrooms !== null && { label: property.bathrooms === 1 ? "Bathroom" : "Bathrooms", value: String(property.bathrooms) },
+    property.buildingSizeM2 !== null && { label: "Building", value: formatArea(property.buildingSizeM2)! },
+    property.landSizeM2 !== null && { label: "Land", value: formatArea(property.landSizeM2)! },
+    property.yearBuilt !== null && { label: "Built", value: String(property.yearBuilt) },
+    property.furnishing !== null && { label: "Furnishing", value: FURNISHING_LABEL[property.furnishing] },
+  ].filter(Boolean) as { label: string; value: string }[];
+
+  const stack = keyFacts(property);
+  const stackPhotos = property.images.slice(1);
+  const featurePhoto: PropertyImage | undefined = property.images[3] ?? property.images.at(-1);
+
+  const nav = [
+    !isRent && ["#ownership", "Ownership"],
+    !isRent && ["#legal", "Legal checklist"],
+    ["#about", "The property"],
+    ["#location", "Location"],
+    ["#costs", "Costs"],
+    isRent && ["#rent", "Renting"],
+    !isRent && property.rentalNightlyIdr !== null && property.rentalOccupancyPct !== null && ["#rental-potential", "Rental potential"],
+    faqs.length > 0 && ["#faq", "Questions"],
+    ["#inquire", sold ? "Ask about similar" : "Ask or book a viewing"],
+  ]
+    .filter(Boolean)
+    .map((item) => {
+      const [href, label] = item as [`#${string}`, string];
+      return { href, label } satisfies SectionNavItem;
+    });
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -112,11 +164,39 @@ async function PropertyDetail({ params }: Pick<PageProps<"/properties/[slug]">, 
             price: property.priceIdr,
             priceCurrency: "IDR",
             availability: "https://schema.org/InStock",
-            businessFunction: property.listingType === "rent" ? "http://purl.org/goodrelations/v1#LeaseOut" : "http://purl.org/goodrelations/v1#Sell",
+            businessFunction: isRent ? "http://purl.org/goodrelations/v1#LeaseOut" : "http://purl.org/goodrelations/v1#Sell",
           },
         }
       : {}),
   };
+
+  const priceBlock = sold ? (
+    <p className="text-price text-muted-foreground">Sold</p>
+  ) : (
+    <>
+      <p className="text-label">{isRent ? "Rent" : "Asking price"}</p>
+      <Price idr={property.priceIdr} period={property.pricePeriod} size="large" className="mt-2" />
+      {property.isNegotiable && (
+        <p className="mt-3 inline-flex items-center gap-2 text-sm text-success">
+          <span aria-hidden="true" className="size-1.5 rounded-full bg-success" />
+          Negotiable
+        </p>
+      )}
+    </>
+  );
+
+  const ctas = (
+    <div className="grid gap-2">
+      <Button asChild size="xl" className="rounded-full">
+        <ViewingCta propertyTitle={sold ? undefined : property.title}>{sold ? "Ask about similar villas" : "Book a viewing"}</ViewingCta>
+      </Button>
+      <Button asChild size="xl" variant="outline" className="rounded-full">
+        <a href={wa} target="_blank" rel="noopener noreferrer">
+          <WhatsAppIcon className="size-4" /> WhatsApp us
+        </a>
+      </Button>
+    </div>
+  );
 
   return (
     <>
@@ -131,105 +211,125 @@ async function PropertyDetail({ params }: Pick<PageProps<"/properties/[slug]">, 
         />
       )}
 
-      <div className="container-page pt-6 md:pt-8">
-        <Link href="/properties" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-          <ChevronLeftIcon className="size-4" /> All properties
+      {/* Title and gallery */}
+      <div className="container-page pt-8 md:pt-12">
+        <Link
+          href="/properties"
+          className="inline-flex min-h-11 items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
+        >
+          <ArrowLeftIcon className="size-4" strokeWidth={1.5} aria-hidden="true" /> All properties
         </Link>
-        <div className="mt-4">
+        <div className="mt-6 flex flex-col gap-5 md:mt-8 lg:flex-row lg:items-end lg:justify-between lg:gap-16">
+          <SplitHeading as="h1" trigger="load" className="max-w-5xl text-h1 text-balance">
+            {property.title}
+          </SplitHeading>
+          <p className="flex shrink-0 animate-rise items-center gap-2 text-muted-foreground [animation-delay:250ms] lg:pb-2">
+            <MapPinIcon className="size-4 text-accent" strokeWidth={1.5} aria-hidden="true" />
+            {location}
+          </p>
+        </div>
+        <div className="mt-8 md:mt-12">
           <Gallery images={property.images} title={property.title} />
         </div>
       </div>
 
-      <div className="container-page grid gap-10 pt-10 pb-24 lg:grid-cols-12 lg:gap-16">
-        <article className="lg:col-span-8">
+      {/* Long read with sticky price panel */}
+      <div className="container-page grid gap-12 pt-14 pb-20 md:pt-20 lg:grid-cols-12 lg:gap-16 lg:pb-28">
+        <article className="min-w-0 lg:col-span-8">
           <header>
-            <div className="flex flex-wrap gap-2">
-              {sold ? (
-                <PropertyBadge tone="sold">Sold</PropertyBadge>
-              ) : (
-                <PropertyBadge tone="outline">{LISTING_LABEL[property.listingType]}</PropertyBadge>
+            <ul className="flex flex-wrap gap-2">
+              <li>
+                {sold ? <PropertyBadge tone="sold">Sold</PropertyBadge> : <PropertyBadge tone="outline">{LISTING_LABEL[property.listingType]}</PropertyBadge>}
+              </li>
+              <li>
+                <PropertyBadge tone="outline">{TYPE_LABEL[property.propertyType]}</PropertyBadge>
+              </li>
+              {property.ownership && (
+                <li>
+                  <PropertyBadge tone="outline">{OWNERSHIP_SHORT[property.ownership]}</PropertyBadge>
+                </li>
               )}
-              <PropertyBadge tone="outline">{TYPE_LABEL[property.propertyType]}</PropertyBadge>
-              {property.ownership && <PropertyBadge tone="outline">{OWNERSHIP_SHORT[property.ownership]}</PropertyBadge>}
-            </div>
-            <h1 className="mt-5 text-h1 text-balance">{property.title}</h1>
-            <p className="mt-4 flex items-center gap-2 text-muted-foreground">
-              <MapPinIcon className="size-4 text-accent" strokeWidth={1.75} />
-              {property.address && area && property.address.includes(area.name)
-                ? property.address
-                : [property.address, area?.name ?? "North Bali"].filter(Boolean).join(" · ")}
-            </p>
-            <p className="mt-5 max-w-[68ch] text-body text-pretty">{property.summary}</p>
+            </ul>
 
             {facts.length > 0 && (
-              <dl className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-3">
-                {facts.map(({ icon: Icon, label, value }) => (
-                  <div key={label} className="flex items-center gap-3 bg-card px-5 py-4">
-                    <Icon className="size-5 shrink-0 text-primary" strokeWidth={1.4} />
-                    <div>
-                      <dt className="text-xs text-muted-foreground">{label}</dt>
-                      <dd className="font-semibold">{value}</dd>
-                    </div>
+              <Reveal as="dl" stagger={0.06} y={16} className="mt-8 grid grid-cols-2 border-y border-border sm:grid-cols-3 xl:grid-cols-6">
+                {facts.map(({ label, value }) => (
+                  <div key={label} className="flex flex-col-reverse gap-1 border-b border-border py-5 pr-4 sm:border-b-0 xl:border-r xl:pl-5 xl:first:pl-0 xl:last:border-r-0">
+                    <dt className="text-label">{label}</dt>
+                    <dd className="text-xl font-light tracking-[-0.01em] tabular-nums">{value}</dd>
                   </div>
                 ))}
-              </dl>
+              </Reveal>
             )}
+
+            <div className="mt-10 rounded-xl bg-card p-6 lg:hidden">
+              {priceBlock}
+              <div className="mt-6">{ctas}</div>
+              <p className="mt-4 text-sm text-muted-foreground">
+                {settings.responsePromise}, {settings.serviceHours}
+              </p>
+            </div>
 
             {sold && (
-              <div className="mt-8 rounded-lg border border-destructive/30 bg-destructive/5 p-5 text-sm">
-                This property has been sold. We often have similar villas that are not yet listed —{" "}
-                <a href="#similar" className="font-semibold text-primary underline underline-offset-4">
-                  see similar properties
+              <p className="mt-10 max-w-[64ch] rounded-lg bg-secondary px-6 py-5 text-body">
+                This property has been sold. We often have similar villas that are not listed yet.{" "}
+                <a href="#similar" className="text-accent underline decoration-accent/35 underline-offset-4 hover:decoration-accent">
+                  See similar properties
                 </a>{" "}
-                or{" "}
-                <AskButton message={`I saw that ${property.title} is sold. Do you have anything similar?`}>ask us</AskButton>.
-              </div>
+                or <AskButton message={`I saw that ${property.title} is sold. Do you have anything similar?`}>ask us</AskButton>.
+              </p>
             )}
 
-            <nav aria-label="On this page" className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-sm">
-              {[
-                property.listingType !== "rent" && ["#ownership", "Ownership"],
-                property.listingType !== "rent" && ["#legal", "Legal"],
-                ["#about", "The property"],
-                ["#location", "Location"],
-                ["#costs", "Costs"],
-                property.listingType === "rent" && ["#rent", "Renting"],
-                faqs.length > 0 && ["#faq", "FAQ"],
-                ["#inquire", "Ask a question"],
-              ]
-                .filter(Boolean)
-                .map((item) => {
-                  const [href, label] = item as [string, string];
-                  return (
-                    <a key={href} href={href} className="font-medium text-muted-foreground underline-offset-4 hover:text-primary hover:underline">
-                      {label}
-                    </a>
-                  );
-                })}
-            </nav>
+            <ScrubText
+              text={property.summary}
+              className="mt-14 max-w-[30ch] text-[clamp(1.625rem,1.2rem+1.4vw,2.5rem)] leading-[1.25] font-light tracking-[-0.025em] text-pretty md:mt-20"
+            />
+
+            <SectionNav items={nav} layout="row" className="mt-12 lg:hidden" />
           </header>
 
-          <div className="mt-6">
+          <div className="mt-16 md:mt-24">
             <OwnershipBlock property={property} />
             <LegalBlock property={property} />
 
-            <AnswerBlock id="about" eyebrow="Q · What is it really like?" title="The property">
-              <div className="space-y-5 text-body text-muted-foreground">
+            <AnswerBlock id="about" title="The property" question="What is it really like?">
+              <div className="space-y-5 text-body text-pretty text-muted-foreground">
                 {paragraphs.map((para, i) => (
-                  <p key={i} className="max-w-[68ch]">
+                  <p key={i} className={cn("max-w-[64ch]", i === 0 && "text-lead text-foreground")}>
                     {para}
                   </p>
                 ))}
               </div>
               {property.amenities.length > 0 && (
-                <ul className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3">
-                  {property.amenities.map((a) => (
-                    <li key={a} className="flex items-center gap-2 text-sm">
-                      <span aria-hidden="true" className="size-1.5 rounded-full bg-brass" />
-                      {amenityLabel(a)}
-                    </li>
-                  ))}
-                </ul>
+                <div className="mt-10">
+                  <h3 className="text-sm font-medium">Features</h3>
+                  <ul className="mt-4 grid gap-x-8 border-t border-border sm:grid-cols-2">
+                    {property.amenities.map((a) => (
+                      <li key={a} className="border-b border-border py-3 text-foreground/90">
+                        {amenityLabel(a)}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              {stack.length >= 2 && stackPhotos.length > 0 && (
+                <StackCards top={104} className="mt-14">
+                  {stack.map((f, i) => {
+                    const img = stackPhotos[i % stackPhotos.length];
+                    return (
+                      <div key={f.label} className="grid overflow-hidden rounded-xl bg-card shadow-soft sm:grid-cols-2 sm:h-[22rem]">
+                        <div className="relative aspect-[4/3] sm:aspect-auto">
+                          <Image src={img.url} alt="" fill sizes="(min-width: 1024px) 30vw, (min-width: 640px) 50vw, 100vw" className="object-cover" />
+                        </div>
+                        <div className="flex flex-col justify-end gap-2 p-6 md:p-8">
+                          <p className="text-h1 tabular-nums">{f.value}</p>
+                          <p className="text-body">{f.label}</p>
+                          {f.note && <p className="text-sm text-muted-foreground">{f.note}</p>}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </StackCards>
               )}
             </AnswerBlock>
 
@@ -239,87 +339,128 @@ async function PropertyDetail({ params }: Pick<PageProps<"/properties/[slug]">, 
             <RentalPotentialBlock property={property} />
 
             {faqs.length > 0 && (
-              <AnswerBlock id="faq" eyebrow="Q · Anything else?" title="Questions about this property">
+              <AnswerBlock id="faq" title="Questions about this property" question="What else do buyers ask?">
                 <FaqAccordion faqs={faqs} />
               </AnswerBlock>
             )}
           </div>
-
-          <section id="inquire" aria-labelledby="inquire-title" className="scroll-mt-24 mt-6 rounded-xl bg-secondary p-6 grain md:p-10">
-            <p className="text-eyebrow text-primary">Ask or visit</p>
-            <h2 id="inquire-title" className="mt-3 text-h2">
-              {sold ? "Looking for something similar?" : "Ask a question or schedule a viewing"}
-            </h2>
-            <p className="mt-3 max-w-xl text-body text-muted-foreground">
-              On site in North Bali or by video call from wherever you are. No account needed.
-            </p>
-            <div className="mt-8">
-              <InquiryForm
-                propertyId={property.id}
-                propertyTitle={property.title}
-                source="property_page"
-                chips={QUICK_CHIPS(property)}
-                responsePromise={settings.responsePromise}
-                whatsappNumber={settings.whatsapp}
-              />
-            </div>
-          </section>
         </article>
 
-        <aside className="hidden lg:col-span-4 lg:block">
-          <div className="sticky top-28 rounded-xl bg-card p-7 shadow-soft">
-            {sold ? (
-              <p className="text-2xl font-semibold text-muted-foreground">Sold</p>
-            ) : (
-              <>
-                <p className="text-xs font-semibold tracking-[0.14em] text-muted-foreground uppercase">
-                  {property.listingType === "rent" ? "Rent" : "Asking price"}
-                </p>
-                <Price idr={property.priceIdr} period={property.pricePeriod} size="large" className="mt-2" />
-                {property.isNegotiable && <p className="mt-3 text-sm font-semibold text-success">Negotiable</p>}
-              </>
-            )}
-            <div className="mt-6 grid gap-2">
-              <Button asChild size="xl">
-                <a href="#inquire">{sold ? "Ask about similar villas" : "Schedule a viewing"}</a>
-              </Button>
-              <Button asChild size="xl" variant="outline">
-                <a href={wa} target="_blank" rel="noopener noreferrer">
-                  <WhatsAppIcon className="size-4" /> WhatsApp us
-                </a>
-              </Button>
+        <aside className="hidden lg:col-span-4 lg:block" aria-label="Price and contact">
+          <div className="sticky top-28 grid gap-10">
+            <div className="rounded-xl bg-card p-7 shadow-soft">
+              {priceBlock}
+              <div className="mt-7">{ctas}</div>
+              <p className="mt-4 text-center text-sm text-muted-foreground">
+                {settings.responsePromise}, {settings.serviceHours}
+              </p>
+              {!isRent && property.ownership && (
+                <dl className="mt-6 divide-y divide-border border-t border-border text-sm">
+                  <div className="flex items-center justify-between gap-4 py-3">
+                    <dt className="text-muted-foreground">Ownership</dt>
+                    <dd>
+                      <a href="#ownership" className="link-draw">
+                        {OWNERSHIP_SHORT[property.ownership]}
+                        {property.leaseYearsLeft ? `, ${property.leaseYearsLeft} yrs` : ""}
+                      </a>
+                    </dd>
+                  </div>
+                  <div className="flex items-center justify-between gap-4 py-3">
+                    <dt className="text-muted-foreground">Documents</dt>
+                    <dd>
+                      <a href="#legal" className="link-draw">
+                        {property.legalDocs.filter((d) => d.status === "available").length} available
+                      </a>
+                    </dd>
+                  </div>
+                </dl>
+              )}
             </div>
-            <p className="mt-4 text-center text-xs text-muted-foreground">{settings.responsePromise} · {settings.serviceHours}</p>
-            {property.listingType !== "rent" && property.ownership && (
-              <div className="mt-6 border-t border-border pt-5 text-sm">
-                <p className="flex justify-between">
-                  <span className="text-muted-foreground">Ownership</span>
-                  <a href="#ownership" className="font-semibold hover:text-primary">
-                    {OWNERSHIP_SHORT[property.ownership]}
-                    {property.leaseYearsLeft ? ` · ${property.leaseYearsLeft} yrs` : ""}
-                  </a>
-                </p>
-                <p className="mt-2 flex justify-between">
-                  <span className="text-muted-foreground">Documents</span>
-                  <a href="#legal" className="font-semibold hover:text-primary">
-                    {property.legalDocs.filter((d) => d.status === "available").length} available
-                  </a>
-                </p>
-              </div>
-            )}
+            <SectionNav items={nav} className="hidden px-1 [@media(min-height:52rem)]:block" />
           </div>
         </aside>
       </div>
 
+      {featurePhoto && property.images.length > 3 && (
+        <div className="container-page pb-20 lg:pb-28">
+          <ScaleImage className="aspect-[4/3] rounded-xl md:aspect-[21/9]">
+            <Image src={featurePhoto.url} alt={featurePhoto.alt || property.title} fill sizes="100vw" className="object-cover" />
+          </ScaleImage>
+        </div>
+      )}
+
+      {/* Inquiry */}
+      <section id="inquire" className="grain scroll-mt-24 bg-surface-dark text-background section-y">
+        <div className="container-page relative z-10 grid gap-12 lg:grid-cols-12 lg:gap-16">
+          <div className="lg:col-span-4">
+            <SplitHeading as="h2" className="text-h2 text-balance">
+              {sold ? "Looking for something similar?" : "Ask a question or book a viewing"}
+            </SplitHeading>
+            <p className="mt-6 max-w-md text-lead text-pretty text-background/70">
+              On site in North Bali or by video call from wherever you are. No account needed.
+            </p>
+            <dl className="mt-10 divide-y divide-background/15 border-y border-background/15 text-sm">
+              <div className="flex justify-between gap-4 py-4">
+                <dt className="text-background/60">Reply time</dt>
+                <dd className="text-right">{settings.responsePromise}</dd>
+              </div>
+              <div className="flex justify-between gap-4 py-4">
+                <dt className="text-background/60">Hours</dt>
+                <dd className="text-right">{settings.serviceHours}</dd>
+              </div>
+            </dl>
+            <Button asChild size="xl" variant="outline-light" className="mt-8 rounded-full">
+              <a href={wa} target="_blank" rel="noopener noreferrer">
+                <WhatsAppIcon className="size-4" /> Message us on WhatsApp
+              </a>
+            </Button>
+          </div>
+          <div className="rounded-xl bg-background p-6 text-foreground md:p-10 lg:col-span-8">
+            <InquiryForm
+              propertyId={property.id}
+              propertyTitle={property.title}
+              source="property_page"
+              chips={QUICK_CHIPS(property)}
+              responsePromise={settings.responsePromise}
+              whatsappNumber={settings.whatsapp}
+            />
+          </div>
+        </div>
+      </section>
+
       {similar.length > 0 && (
-        <section id="similar" className="scroll-mt-24 bg-card section-y">
+        <section id="similar" className="scroll-mt-24 section-y">
           <div className="container-page">
-            <h2 className="text-h2">Similar properties</h2>
-            <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {similar.map((p) => (
-                <PropertyCard key={p.id} property={p} areas={areas} />
-              ))}
+            <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+              <SplitHeading as="h2" className="text-h2 text-balance">
+                Similar properties
+              </SplitHeading>
+              <Link href="/properties" className="link-draw inline-flex min-h-11 items-center gap-2 self-start text-sm md:self-auto">
+                All properties <ArrowRightIcon className="size-4" strokeWidth={1.5} aria-hidden="true" />
+              </Link>
             </div>
+            <ul className="mt-12 grid gap-x-8 gap-y-14 md:mt-16 md:grid-cols-12">
+              {similar.map((p, i) => (
+                <Reveal
+                  as="li"
+                  key={p.id}
+                  y={40}
+                  delay={i * 0.1}
+                  className={cn(
+                    similar.length === 1 && "md:col-span-8",
+                    similar.length === 2 && (i === 0 ? "md:col-span-7" : "md:col-span-5 md:mt-24"),
+                    similar.length >= 3 && (i === 0 ? "md:col-span-6" : i === 1 ? "md:col-span-3 md:mt-20" : "md:col-span-3 md:mt-40"),
+                  )}
+                >
+                  <PropertyCard
+                    property={p}
+                    areas={areas}
+                    imageClassName={similar.length >= 3 && i > 0 ? "aspect-[3/4]" : i === 0 ? "aspect-[4/3]" : "aspect-[4/5]"}
+                    sizes={i === 0 ? "(min-width: 768px) 50vw, 100vw" : "(min-width: 768px) 25vw, 100vw"}
+                  />
+                </Reveal>
+              ))}
+            </ul>
           </div>
         </section>
       )}
@@ -327,15 +468,15 @@ async function PropertyDetail({ params }: Pick<PageProps<"/properties/[slug]">, 
       <MobileCtaBar>
         <div className="min-w-0 flex-1">
           {sold ? (
-            <p className="font-semibold text-muted-foreground">Sold</p>
+            <p className="text-muted-foreground">Sold</p>
           ) : (
-            <Price idr={property.priceIdr} period={property.pricePeriod} className="[&_p:first-child]:text-base" />
+            <Price idr={property.priceIdr} period={property.pricePeriod} className="[&>p:first-child]:text-base" />
           )}
         </div>
-        <Button asChild size="xl" className="h-11 px-5">
-          <a href="#inquire">{sold ? "Ask" : "Viewing"}</a>
+        <Button asChild size="xl" className="h-11 rounded-full px-5">
+          <ViewingCta propertyTitle={sold ? undefined : property.title}>{sold ? "Ask us" : "Book a viewing"}</ViewingCta>
         </Button>
-        <Button asChild size="icon-lg" variant="outline" className="size-11" aria-label="WhatsApp">
+        <Button asChild size="icon-lg" variant="outline" className="size-11 rounded-full" aria-label="WhatsApp">
           <a href={wa} target="_blank" rel="noopener noreferrer">
             <WhatsAppIcon className="size-5" />
           </a>
@@ -347,16 +488,20 @@ async function PropertyDetail({ params }: Pick<PageProps<"/properties/[slug]">, 
 
 function DetailSkeleton() {
   return (
-    <div className="container-page pt-8" aria-hidden="true">
+    <div className="container-page pt-8 md:pt-12" aria-hidden="true">
       <Skeleton className="h-4 w-28" />
-      <Skeleton className="mt-4 aspect-[4/3] w-full md:aspect-auto md:h-[min(68vh,620px)]" />
-      <div className="mt-10 grid gap-10 lg:grid-cols-12">
+      <Skeleton className="mt-8 h-16 w-3/4 md:h-20" />
+      <div className="mt-8 grid gap-3 md:mt-12 md:h-[min(76vh,720px)] md:grid-cols-12 md:grid-rows-[3fr_2fr]">
+        <Skeleton className="aspect-[4/5] rounded-xl sm:aspect-[4/3] md:col-span-8 md:row-span-2 md:aspect-auto" />
+        <Skeleton className="hidden rounded-xl md:col-span-4 md:block" />
+        <Skeleton className="hidden rounded-xl md:col-span-4 md:block" />
+      </div>
+      <div className="mt-16 grid gap-10 lg:grid-cols-12">
         <div className="space-y-4 lg:col-span-8">
-          <Skeleton className="h-6 w-40" />
-          <Skeleton className="h-12 w-3/4" />
-          <Skeleton className="h-4 w-1/2" />
+          <Skeleton className="h-8 w-60" />
+          <Skeleton className="h-24 w-full" />
         </div>
-        <Skeleton className="hidden h-72 rounded-xl lg:col-span-4 lg:block" />
+        <Skeleton className="hidden h-80 rounded-xl lg:col-span-4 lg:block" />
       </div>
     </div>
   );

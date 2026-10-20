@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "FAQs" };
 
 export default function AdminFaqsPage({ searchParams }: PageProps<"/admin/faqs">) {
   return (
-    <div className="grid gap-8">
+    <div className="grid gap-10">
       <AdminPageHeader
         title="FAQs"
         description="Every answer here is one less repeated question on WhatsApp. Site-wide questions appear on the FAQ page; property questions on that listing."

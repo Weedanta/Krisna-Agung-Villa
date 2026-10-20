@@ -1,6 +1,6 @@
 // Seed content used when Supabase is not configured (and as the source for supabase/seed.sql).
 // Photos are Unsplash placeholders; replace with real listing photography before launch.
-import type { Area, Faq, Inquiry, Post, Property, PropertyImage, SiteSettings } from "./types";
+import type { Area, Faq, Inquiry, Post, Property, PropertyImage, SiteSettings, Testimonial } from "./types";
 
 export const photo = (id: string, w = 2000) =>
   `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=80`;
@@ -52,7 +52,7 @@ export const seedSettings: SiteSettings = {
   whatsapp: "6281234567890",
   email: "hello@villakrisnaagung.com",
   address: "Jl. Raya Lovina, Kalibukbuk, Buleleng, Bali 81151",
-  serviceHours: "08:00–20:00 WITA, every day",
+  serviceHours: "08:00-20:00 WITA, every day",
   responsePromise: "Usually replies within 2 hours",
   fxRates: { EUR: 0.0000565, USD: 0.0000615, AUD: 0.0000935, updatedAt: "2026-10-12" },
   socials: { instagram: "https://instagram.com/", facebook: "https://facebook.com/" },
@@ -60,7 +60,7 @@ export const seedSettings: SiteSettings = {
     headline: "Your quiet place in",
     emphasis: "North Bali",
     subheadline:
-      "Villas and land in Lovina and beyond — with ownership, legal status, drive times and total costs shown up front, so you can decide with confidence.",
+      "Villas and land in Lovina and beyond, with ownership, legal status, drive times and total costs shown up front, so you can decide with confidence.",
     imageUrl: photo(PHOTOS.heroPoolSunset, 2400),
   },
 };
@@ -111,13 +111,13 @@ export const seedAreas: Area[] = [
 const saleCostsFreehold = [
   { item: "Buyer's acquisition tax (BPHTB)", estimate: "5% of the transaction value" },
   { item: "Notary / PPAT fee", estimate: "≈ 1%" },
-  { item: "Independent legal due diligence", estimate: "IDR 15–30 m" },
-  { item: "Annual land & building tax (PBB)", estimate: "0.1–0.3% per year" },
+  { item: "Independent legal due diligence", estimate: "IDR 15-30 m" },
+  { item: "Annual land & building tax (PBB)", estimate: "0.1-0.3% per year" },
 ];
 
 const leaseCosts = [
   { item: "Notarised lease agreement", estimate: "≈ 1%" },
-  { item: "Independent legal due diligence", estimate: "IDR 10–20 m" },
+  { item: "Independent legal due diligence", estimate: "IDR 10-20 m" },
   { item: "Extension fee (when you renew)", estimate: "Agreed up front in the lease" },
 ];
 
@@ -138,7 +138,7 @@ export const seedProperties: Property[] = [
   {
     id: "p-sora",
     slug: "villa-sora-ocean-view-lovina",
-    title: "Villa Sora — Ocean-View Freehold Villa in Lovina",
+    title: "Villa Sora in the Lovina hills",
     summary: "Three-bedroom hillside villa with an infinity pool, sunset sea views and a full set of documents.",
     description: longDescription(
       "Villa Sora sits on a gentle hillside five minutes above central Lovina, with an uninterrupted view across the Bali Sea.",
@@ -212,7 +212,7 @@ export const seedProperties: Property[] = [
   {
     id: "p-tirta",
     slug: "villa-tirta-leasehold-kalibukbuk",
-    title: "Villa Tirta — Two-Bedroom Leasehold near Lovina Beach",
+    title: "Villa Tirta, a walk from Lovina Beach",
     summary: "Walk to the beach from this calm two-bedroom villa with 24 years left on its lease.",
     description:
       "Villa Tirta is a bright two-bedroom villa on a quiet lane in Kalibukbuk, an eight-minute walk from the beach.\n\nThe single-storey layout wraps around a 10-metre pool and a lawn shaded by frangipani. Both bedrooms are en-suite. The villa has been rented to holiday guests since 2023 and comes fully furnished, so it can keep earning from the day you take it over.\n\nThe lease is registered with a notary in Singaraja and can be transferred to you directly. An extension option of 20 years is already written into the agreement.",
@@ -277,7 +277,7 @@ export const seedProperties: Property[] = [
   {
     id: "p-kayu",
     slug: "villa-kayu-long-term-rental-seririt",
-    title: "Villa Kayu — Timber Villa for Yearly Rent in Seririt",
+    title: "Villa Kayu among the Seririt rice fields",
     summary: "A three-bedroom teak villa among rice fields, available for long stays from November.",
     description:
       "Villa Kayu is built almost entirely from reclaimed teak, with deep verandas that look out over rice fields towards the sea.\n\nThree bedrooms share two bathrooms; the main room has its own outdoor shower in the garden. A 12-metre pool, a bale for afternoon naps and fast fibre internet make it a favourite with families and people who work remotely.\n\nThe rent includes electricity up to a fair-use limit, weekly cleaning, pool and garden service.",
@@ -336,7 +336,7 @@ export const seedProperties: Property[] = [
   {
     id: "p-munduk-land",
     slug: "rice-terrace-land-munduk",
-    title: "Rice-Terrace Land with Lake Views in Munduk",
+    title: "Ridge land above the Munduk terraces",
     summary: "15 are of freehold land on a quiet ridge, zoned for a private home or small eco-retreat.",
     description:
       "A rare ridge-top plot in the Munduk highlands with layered rice terraces below and views to Lake Tamblingan.\n\nThe land has road access for cars, electricity at the boundary and a spring nearby. Mornings are cool and clear; it is a 20-minute drive to the Ulun Danu temple and 45 minutes down to the coast.",
@@ -360,7 +360,7 @@ export const seedProperties: Property[] = [
     leaseYearsLeft: null,
     leaseExtendable: null,
     foreignEligibility:
-      "Freehold for Indonesian buyers. Foreign buyers can lease long-term (25–30 years plus extension) or buy via a PT PMA.",
+      "Freehold for Indonesian buyers. Foreign buyers can lease long-term (25-30 years plus extension) or buy via a PT PMA.",
     legalDocs: [
       { doc: "Land certificate (SHM)", status: "available" },
       { doc: "Zoning (KKPR)", status: "available", note: "Rural residential" },
@@ -398,7 +398,7 @@ export const seedProperties: Property[] = [
   {
     id: "p-singaraja-house",
     slug: "timber-house-singaraja",
-    title: "Modern Timber House close to Singaraja",
+    title: "Timber house on the edge of Singaraja",
     summary: "Two-bedroom family house with a garden, ten minutes from schools and the hospital.",
     description:
       "A practical, low-maintenance home on the edge of Singaraja with a timber-clad façade and a private garden.\n\nIdeal for a family or as a base for living in North Bali year-round: schools, hospitals and supermarkets are all within ten minutes.",
@@ -458,7 +458,7 @@ export const seedProperties: Property[] = [
   {
     id: "p-lumbung",
     slug: "villa-lumbung-beachfront",
-    title: "Villa Lumbung — Beachfront Estate with Private Access",
+    title: "Villa Lumbung on the sand",
     summary: "Four bedrooms, 40 metres of beach frontage and a tropical garden right on the sand.",
     description:
       "A rare beachfront estate east of Lovina with direct access to the sand, four pavilion bedrooms and a 20-metre pool among coconut palms.\n\nFull details, documents and price are shared privately with qualified buyers.",
@@ -511,7 +511,7 @@ export const seedProperties: Property[] = [
   {
     id: "p-damar",
     slug: "villa-damar-monthly-rental-lovina",
-    title: "Villa Damar — Monthly Rental with Pool in Lovina",
+    title: "Villa Damar in Anturan",
     summary: "Modern two-bedroom villa for stays of three months or more, internet and cleaning included.",
     description:
       "A crisp, modern villa with a lap pool and a shaded terrace, three minutes by scooter from Lovina's cafés.\n\nSet up for long stays: a proper desk in each bedroom, fibre internet, a washing machine and a full kitchen.",
@@ -569,7 +569,7 @@ export const seedProperties: Property[] = [
   {
     id: "p-pandan",
     slug: "villa-pandan-seririt",
-    title: "Villa Pandan — Garden Villa in Seririt",
+    title: "Villa Pandan in Seririt",
     summary: "Sold in September 2026. Ask us about similar villas in Seririt.",
     description: "A three-bedroom garden villa with pool, sold to a family from the Netherlands in September 2026.",
     propertyType: "villa",
@@ -620,7 +620,7 @@ export const seedProperties: Property[] = [
   {
     id: "p-draft",
     slug: "draft-villa-anturan",
-    title: "Draft — Villa in Anturan (not public)",
+    title: "Draft villa in Anturan (not public)",
     summary: "Being prepared by the team.",
     description: "",
     propertyType: "villa",
@@ -685,11 +685,11 @@ const faq = (
 });
 
 export const seedFaqs: Faq[] = [
-  faq("f1", "ownership_legal", "Can foreigners buy property in Bali?", "Foreigners cannot hold freehold (Hak Milik/SHM) title. The common, legal routes are a long-term registered lease (leasehold), buying through your own foreign-owned company (PT PMA) which holds the land as HGB, or — if you hold a KITAS/KITAP — a Hak Pakai title for a residential home. Each listing on this site states which route applies.", { showOnHome: true }),
-  faq("f2", "ownership_legal", "What is the difference between freehold and leasehold?", "Freehold (SHM) is permanent ownership, available to Indonesian citizens. Leasehold gives you the right to use the property for a fixed term — typically 20 to 30 years — registered with a notary. Many leases include an extension option, and the price of that extension should be fixed in the agreement before you sign.", { showOnHome: true }),
+  faq("f1", "ownership_legal", "Can foreigners buy property in Bali?", "Foreigners cannot hold freehold (Hak Milik/SHM) title. The common, legal routes are a long-term registered lease (leasehold), buying through your own foreign-owned company (PT PMA) which holds the land as HGB, or, if you hold a KITAS/KITAP, a Hak Pakai title for a residential home. Each listing on this site states which route applies.", { showOnHome: true }),
+  faq("f2", "ownership_legal", "What is the difference between freehold and leasehold?", "Freehold (SHM) is permanent ownership, available to Indonesian citizens. Leasehold gives you the right to use the property for a fixed term, typically 20 to 30 years, registered with a notary. Many leases include an extension option, and the price of that extension should be fixed in the agreement before you sign.", { showOnHome: true }),
   faq("f3", "ownership_legal", "How do I know the certificate and permits are genuine?", "Every listing shows a legal checklist. Before you pay a deposit, an independent notary checks the certificate at the land office (BPN), confirms the zoning and verifies the building permit (PBG). We share copies of the documents after a short introductory call."),
-  faq("f4", "costs_tax", "What costs come on top of the price?", "For a freehold purchase, budget roughly 5% buyer's tax (BPHTB), about 1% notary fees and IDR 15–30 m for independent due diligence. Leasehold purchases are lighter: notary costs of about 1% plus due diligence. Each listing shows its own estimate.", { showOnHome: true }),
-  faq("f5", "costs_tax", "Are there yearly costs after I buy?", "Yes: land and building tax (PBB), usually 0.1–0.3% of the official value per year, plus running costs such as electricity, staff, pool and garden care. If you rent the villa out you will also need a tourism licence and should account for rental tax."),
+  faq("f4", "costs_tax", "What costs come on top of the price?", "For a freehold purchase, budget roughly 5% buyer's tax (BPHTB), about 1% notary fees and IDR 15-30 m for independent due diligence. Leasehold purchases are lighter: notary costs of about 1% plus due diligence. Each listing shows its own estimate.", { showOnHome: true }),
+  faq("f5", "costs_tax", "Are there yearly costs after I buy?", "Yes: land and building tax (PBB), usually 0.1-0.3% of the official value per year, plus running costs such as electricity, staff, pool and garden care. If you rent the villa out you will also need a tourism licence and should account for rental tax."),
   faq("f6", "process", "How long does buying take?", "From accepting an offer to receiving the keys typically takes 4 to 8 weeks: one to two weeks of due diligence, then the deposit, notary deeds and final payment. Setting up a PT PMA adds about four weeks if you choose that route.", { showOnHome: true }),
   faq("f7", "process", "Can I view a property if I'm abroad?", "Yes. We run live video-call viewings at a time that suits your time zone and can send unedited walk-through videos. Many of our buyers complete the whole purchase remotely with a notarised power of attorney.", { showOnHome: true }),
   faq("f8", "process", "Do I have to pay you a fee as a buyer?", "No. Our commission is paid by the seller. You only pay the government taxes, the notary and your own independent lawyer if you appoint one."),
@@ -735,7 +735,7 @@ Choose the route that matches how you will use the property, and always appoint 
     id: "post-2",
     slug: "living-in-lovina",
     title: "Living in Lovina: what North Bali is really like",
-    excerpt: "Quiet beaches, dolphins, cool mountains nearby — and the honest trade-offs of a slower coast.",
+    excerpt: "Quiet beaches, dolphins, cool mountains nearby, and the honest trade-offs of a slower coast.",
     category: "Areas",
     publishedAt: "2026-08-30",
     readingMinutes: 5,
@@ -767,15 +767,47 @@ Singaraja, twenty minutes away, has the regional hospital, schools and supermark
 
 ## One-off costs
 
-For a freehold purchase: buyer's acquisition tax (BPHTB) of 5%, notary fees of around 1%, and independent legal due diligence of roughly IDR 15–30 million. For a leasehold, the notary costs are similar but there is no BPHTB.
+For a freehold purchase: buyer's acquisition tax (BPHTB) of 5%, notary fees of around 1%, and independent legal due diligence of roughly IDR 15-30 million. For a leasehold, the notary costs are similar but there is no BPHTB.
 
 ## Yearly costs
 
-Land and building tax (PBB) is modest, usually 0.1–0.3% of the official value. Running costs — staff, electricity, pool and garden care — are the larger line, typically IDR 5–15 million a month for a three-bedroom villa.
+Land and building tax (PBB) is modest, usually 0.1-0.3% of the official value. Running costs, staff, electricity, pool and garden care, are the larger line, typically IDR 5-15 million a month for a three-bedroom villa.
 
 ## Our advice
 
 Ask for a written cost estimate for the specific property before making an offer. Each listing on this site includes one.`,
+  },
+];
+
+// PLACEHOLDER testimonials for layout only. Replace with real, permissioned quotes before
+// launch; never publish invented reviews.
+export const seedTestimonials: Testimonial[] = [
+  {
+    id: "t-1",
+    quote:
+      "We asked about the lease extension on the first call and got the clause in writing the same evening. That set the tone for the whole purchase.",
+    name: "Annelies and Pieter",
+    detail: "Utrecht. Leasehold in Kalibukbuk, 2025",
+    photoUrl: photo(PHOTOS.whiteVillaPool, 900),
+    propertyId: null,
+  },
+  {
+    id: "t-2",
+    quote:
+      "I viewed three villas over video from Perth at six in the morning my time. Ketut walked the boundary of each plot with his phone so I could see the neighbours.",
+    name: "Tom Hadley",
+    detail: "Perth. Bought land in Seririt, 2024",
+    photoUrl: photo(PHOTOS.riceTerraces, 900),
+    propertyId: null,
+  },
+  {
+    id: "t-3",
+    quote:
+      "They told us not to buy the first villa we loved because the zoning didn't allow rentals. We were annoyed for a day and grateful ever since.",
+    name: "Mireille Dufour",
+    detail: "Lyon. Freehold via PT PMA in Lovina, 2025",
+    photoUrl: photo(PHOTOS.oceanDeck, 900),
+    propertyId: null,
   },
 ];
 
@@ -789,7 +821,7 @@ export const seedInquiries: Inquiry[] = [
     phone: "+49 151 0000 0000",
     country: "Germany",
     message: "We will be in Bali in November and would like to see Villa Sora. A video call before that would also be great.",
-    budgetRange: "€300k–€400k",
+    budgetRange: "€300k-€400k",
     purchaseTimeline: "<3m",
     preferredDate: "2026-11-04",
     viewingMode: "video",

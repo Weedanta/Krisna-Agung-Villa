@@ -4,7 +4,7 @@ export function absoluteUrl(path: string): string {
   return `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`;
 }
 
-/** Calendar date in Bali (WITA) — used as "today" for viewing-date validation. */
+/** Calendar date in Bali (WITA), used as "today" for viewing-date validation. */
 export function todayInBali(now: Date = new Date()): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Makassar" }).format(now);
 }

@@ -19,31 +19,32 @@ export function AdminNavLinks({ newCount = 0 }: { newCount?: number }) {
   return <NavList pathname={pathname} newCount={newCount} />;
 }
 
-/** Same list without active state — the Suspense fallback while the pathname resolves. */
+/** Same list without active state, used as the Suspense fallback while the pathname resolves. */
 export function AdminNavLinksStatic({ newCount = 0 }: { newCount?: number }) {
   return <NavList pathname="" newCount={newCount} />;
 }
 
 function NavList({ pathname, newCount }: { pathname: string; newCount: number }) {
   return (
-    <ul className="flex gap-1 overflow-x-auto lg:flex-col">
+    <ul className="-mx-1 flex gap-1 overflow-x-auto px-1 [scrollbar-width:none] lg:mx-0 lg:flex-col lg:gap-0.5 lg:overflow-visible lg:px-0 [&::-webkit-scrollbar]:hidden">
       {ADMIN_NAV.map(({ href, label, icon: Icon, ...rest }) => {
         const active = "exact" in rest ? pathname === href : pathname.startsWith(href);
         return (
-          <li key={href}>
+          <li key={href} className="shrink-0">
             <Link
               href={href}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium whitespace-nowrap transition-colors",
-                active ? "bg-primary text-primary-foreground" : "text-foreground hover:bg-secondary",
+                "group relative flex h-11 items-center gap-3 rounded-md px-3 text-sm whitespace-nowrap transition-colors duration-300 lg:h-10",
+                active ? "bg-secondary font-medium text-foreground" : "text-muted-foreground hover:bg-secondary/60 hover:text-foreground",
               )}
             >
-              <Icon className="size-4" strokeWidth={1.75} />
+              <Icon className={cn("size-4 transition-colors", active ? "text-foreground" : "text-muted-foreground group-hover:text-foreground")} strokeWidth={1.5} />
               {label}
               {href === "/admin/inquiries" && newCount > 0 && (
-                <span className={cn("ml-auto rounded-full px-2 text-xs", active ? "bg-background/20" : "bg-accent text-accent-foreground")}>
+                <span className="ml-auto inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1.5 text-[0.6875rem] font-medium text-accent-foreground tabular-nums">
                   {newCount}
+                  <span className="sr-only"> new</span>
                 </span>
               )}
             </Link>
@@ -54,15 +55,46 @@ function NavList({ pathname, newCount }: { pathname: string; newCount: number })
   );
 }
 
-export function AdminFooterLinks() {
+/** "View site" and "Sign out". `compact` renders icon-only buttons for the mobile top bar. */
+export function AdminFooterLinks({ compact = false }: { compact?: boolean }) {
+  if (compact) {
+    return (
+      <div className="flex items-center gap-1">
+        <Link
+          href="/"
+          target="_blank"
+          aria-label="View site (opens in a new tab)"
+          className="grid size-11 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+        >
+          <ExternalLinkIcon className="size-[1.125rem]" strokeWidth={1.5} />
+        </Link>
+        <form action={signOut}>
+          <button
+            type="submit"
+            aria-label="Sign out"
+            className="grid size-11 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+          >
+            <LogOutIcon className="size-[1.125rem]" strokeWidth={1.5} />
+          </button>
+        </form>
+      </div>
+    );
+  }
   return (
-    <div className="flex gap-1 lg:flex-col">
-      <Link href="/" target="_blank" className="flex items-center gap-3 rounded-md px-3 py-2 text-sm text-muted-foreground hover:bg-secondary">
-        <ExternalLinkIcon className="size-4" strokeWidth={1.75} /> View site
+    <div className="grid gap-0.5">
+      <Link
+        href="/"
+        target="_blank"
+        className="flex h-10 items-center gap-3 rounded-md px-3 text-sm text-muted-foreground transition-colors hover:bg-secondary/60 hover:text-foreground"
+      >
+        <ExternalLinkIcon className="size-4" strokeWidth={1.5} /> View site
       </Link>
       <form action={signOut}>
-        <button type="submit" className="flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm text-muted-foreground hover:bg-secondary">
-          <LogOutIcon className="size-4" strokeWidth={1.75} /> Sign out
+        <button
+          type="submit"
+          className="flex h-10 w-full items-center gap-3 rounded-md px-3 text-sm text-muted-foreground transition-colors hover:bg-secondary/60 hover:text-foreground"
+        >
+          <LogOutIcon className="size-4" strokeWidth={1.5} /> Sign out
         </button>
       </form>
     </div>

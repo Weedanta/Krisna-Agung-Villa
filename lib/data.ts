@@ -4,8 +4,8 @@ import { cacheLife, cacheTag } from "next/cache";
 import { isSupabaseConfigured } from "./supabase/env";
 import { publicClient } from "./supabase/public";
 import { mapArea, mapFaq, mapPost, mapProperty, mapSettings } from "./supabase/mappers";
-import { seedAreas, seedFaqs, seedPosts, seedProperties, seedSettings } from "./seed";
-import type { Area, Faq, Post, Property, SiteSettings } from "./types";
+import { seedAreas, seedFaqs, seedPosts, seedProperties, seedSettings, seedTestimonials } from "./seed";
+import type { Area, Faq, Post, Property, SiteSettings, Testimonial } from "./types";
 
 export const TAGS = {
   properties: "properties",
@@ -112,6 +112,11 @@ export async function getGlobalFaqs(): Promise<Faq[]> {
 
 export async function getPropertyFaqs(propertyId: string): Promise<Faq[]> {
   return (await getFaqs()).filter((f) => f.propertyId === propertyId);
+}
+
+/** Placeholder testimonials until a testimonials table exists (PRD P1-4). */
+export async function getTestimonials(): Promise<Testimonial[]> {
+  return seedTestimonials;
 }
 
 export async function getPosts(): Promise<Post[]> {

@@ -2,53 +2,47 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { MenuIcon } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Sheet, SheetClose, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { ArrowUpRightIcon, MenuIcon, XIcon } from "lucide-react";
+import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Logo } from "./logo";
 import { CurrencySwitcher } from "./currency";
-import { WhatsAppIcon } from "./icons";
 import { NAV } from "./nav";
 import { cn } from "@/lib/utils";
 
 /**
- * `overlay` sits transparently over a full-bleed hero and turns solid after 80px of scroll
- * (PRD §10.5). Pages without a hero use the solid variant from the start.
+ * Split navigation. Over a full-bleed hero (`overlay`) it starts transparent and condenses into a
+ * floating bar once the visitor scrolls; elsewhere it is the floating bar from the start.
  */
 export function Header({ overlay = false, whatsappHref }: { overlay?: boolean; whatsappHref: string }) {
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
-    if (!overlay) return;
-    const onScroll = () => setScrolled(window.scrollY > 80);
+    const onScroll = () => setScrolled(window.scrollY > 40);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, [overlay]);
+  }, []);
 
-  const transparent = overlay && !scrolled;
+  const floating = !overlay || scrolled;
+  const light = overlay && !scrolled;
 
   return (
-    <header
-      className={cn(
-        "inset-x-0 top-0 z-50 transition-[background-color,box-shadow,color] duration-500 ease-(--ease-soft)",
-        overlay ? "fixed" : "sticky",
-        transparent
-          ? "bg-transparent text-background"
-          : "bg-background/90 text-foreground shadow-[0_1px_0_var(--border)] backdrop-blur-md",
-      )}
-    >
-      <div className="container-page flex h-20 items-center justify-between gap-6">
-        <Logo tone={transparent ? "light" : "dark"} />
+    <header className={cn("inset-x-0 top-0 z-50 px-3 pt-3 md:px-5 md:pt-4", overlay ? "fixed" : "sticky")}>
+      <div
+        className={cn(
+          "mx-auto flex h-14 items-center justify-between gap-6 rounded-full pr-2 pl-5 transition-[background-color,box-shadow,max-width,border-color] duration-700 ease-(--ease-expo) md:h-16 md:pl-7",
+          floating
+            ? "max-w-6xl border border-border/70 bg-card/80 shadow-soft backdrop-blur-xl"
+            : "max-w-[88rem] border border-transparent bg-transparent",
+        )}
+      >
+        <Logo tone={light ? "light" : "dark"} />
 
         <nav aria-label="Main" className="hidden lg:block">
-          <ul className="flex items-center gap-8">
+          <ul className={cn("flex items-center gap-7 text-[0.9375rem]", light ? "text-background/85" : "text-foreground/80")}>
             {NAV.map((item) => (
               <li key={item.href}>
-                <Link
-                  href={item.href}
-                  className="relative text-sm font-medium tracking-wide whitespace-nowrap after:absolute after:-bottom-1 after:left-0 after:h-px after:w-0 after:bg-current after:transition-all after:duration-300 hover:after:w-full"
-                >
+                <Link href={item.href} className={cn("link-draw pb-0.5 transition-colors", light ? "hover:text-background" : "hover:text-foreground")}>
                   {item.label}
                 </Link>
               </li>
@@ -56,52 +50,74 @@ export function Header({ overlay = false, whatsappHref }: { overlay?: boolean; w
           </ul>
         </nav>
 
-        <div className="flex items-center gap-1 sm:gap-2">
-          <CurrencySwitcher tone={transparent ? "light" : "dark"} />
-          <Button asChild size="xl" variant={transparent ? "outline-light" : "default"} className="hidden h-10 px-5 sm:inline-flex">
-            <a href={whatsappHref} target="_blank" rel="noopener noreferrer">
-              <WhatsAppIcon className="size-4" />
-              WhatsApp
-            </a>
-          </Button>
+        <div className="flex items-center gap-1">
+          <CurrencySwitcher tone={light ? "light" : "dark"} />
+          <Link
+            href="/contact?intent=viewing"
+            className={cn(
+              "hidden h-10 items-center gap-1.5 rounded-full px-5 text-sm font-medium transition-colors sm:inline-flex md:h-11",
+              light ? "bg-background text-foreground hover:bg-card" : "bg-foreground text-background hover:bg-primary-hover",
+            )}
+          >
+            Book a viewing
+            <ArrowUpRightIcon className="size-4" />
+          </Link>
 
           <Sheet>
             <SheetTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon-lg"
-                className={cn("lg:hidden", transparent && "text-background hover:bg-background/10 hover:text-background")}
+              <button
+                type="button"
                 aria-label="Open menu"
+                className={cn(
+                  "grid size-11 place-items-center rounded-full transition-colors lg:hidden",
+                  light ? "text-background hover:bg-background/10" : "hover:bg-secondary",
+                )}
               >
                 <MenuIcon className="size-5" />
-              </Button>
+              </button>
             </SheetTrigger>
-            <SheetContent side="right" className="w-[86vw] max-w-sm bg-background">
-              <SheetHeader className="border-b border-border pb-6">
-                <SheetTitle className="sr-only">Menu</SheetTitle>
-                <SheetDescription className="sr-only">Site navigation</SheetDescription>
-                <Logo />
-              </SheetHeader>
-              <nav aria-label="Mobile" className="px-4">
-                <ul className="flex flex-col">
-                  {NAV.map((item) => (
-                    <li key={item.href} className="border-b border-border/70">
-                      <SheetClose asChild>
-                        <Link href={item.href} className="block py-4 font-display text-[1.75rem] leading-none">
-                          {item.label}
-                        </Link>
-                      </SheetClose>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
-              <div className="mt-auto p-4">
-                <Button asChild size="xl" className="w-full">
-                  <a href={whatsappHref} target="_blank" rel="noopener noreferrer">
-                    <WhatsAppIcon className="size-4" />
-                    Chat on WhatsApp
+            <SheetContent
+              side="right"
+              showCloseButton={false}
+              className="w-full border-none bg-surface-dark p-0 text-background sm:max-w-full"
+            >
+              <SheetTitle className="sr-only">Menu</SheetTitle>
+              <SheetDescription className="sr-only">Site navigation</SheetDescription>
+              <div className="flex h-full flex-col px-6 pt-6 pb-10">
+                <div className="flex items-center justify-between">
+                  <Logo tone="light" />
+                  <SheetClose className="grid size-11 place-items-center rounded-full hover:bg-background/10" aria-label="Close menu">
+                    <XIcon className="size-5" />
+                  </SheetClose>
+                </div>
+                <nav aria-label="Mobile" className="mt-14 flex-1">
+                  <ul className="grid gap-1">
+                    {NAV.map((item, i) => (
+                      <li key={item.href} className="animate-rise" style={{ animationDelay: `${120 + i * 60}ms` }}>
+                        <SheetClose asChild>
+                          <Link href={item.href} className="block py-2 text-[2.75rem] leading-none font-light tracking-[-0.04em]">
+                            {item.label}
+                          </Link>
+                        </SheetClose>
+                      </li>
+                    ))}
+                  </ul>
+                </nav>
+                <div className="grid gap-3 text-base">
+                  <SheetClose asChild>
+                    <Link href="/contact?intent=viewing" className="inline-flex h-12 items-center justify-center rounded-full bg-background font-medium text-foreground">
+                      Book a viewing
+                    </Link>
+                  </SheetClose>
+                  <a
+                    href={whatsappHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex h-12 items-center justify-center rounded-full border border-background/30"
+                  >
+                    WhatsApp us
                   </a>
-                </Button>
+                </div>
               </div>
             </SheetContent>
           </Sheet>

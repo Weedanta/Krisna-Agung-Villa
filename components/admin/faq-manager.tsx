@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
-import { HomeIcon, Loader2Icon, PencilIcon, PlusIcon, Trash2Icon } from "lucide-react";
+import { Loader2Icon, PencilIcon, PlusIcon, Trash2Icon } from "lucide-react";
 import { deleteFaq, saveFaq } from "@/app/admin/actions";
 import { FAQ_CATEGORY_LABEL } from "@/lib/labels";
 import type { Faq, FaqCategory } from "@/lib/types";
@@ -12,7 +12,8 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
-import { FormField, inputClass, NativeSelect, StatusPill } from "./ui";
+import { FormField, inputClass, NativeSelect, riseClass, riseDelay, StatusPill, textareaClass } from "./ui";
+import { cn } from "@/lib/utils";
 
 type Draft = Omit<Faq, "id"> & { id?: string };
 
@@ -61,7 +62,7 @@ export function FaqManager({
   }
 
   function remove(f: Faq) {
-    if (!window.confirm(`Delete “${f.question}”? This can't be undone.`)) return;
+    if (!window.confirm(`Delete "${f.question}"? This can't be undone.`)) return;
     startTransition(async () => {
       const result = await deleteFaq(f.id);
       if (result.ok) {
@@ -72,8 +73,8 @@ export function FaqManager({
   }
 
   return (
-    <div className="grid gap-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <div className="grid gap-8">
+      <div className={cn("flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between", riseClass)} style={riseDelay(1)}>
         <FormField label="Showing" htmlFor="scope" className="sm:w-96">
           <NativeSelect id="scope" value={scope} onChange={(e) => setScope(e.target.value)}>
             <option value="global">Site-wide FAQ (FAQ page & home)</option>
@@ -84,41 +85,37 @@ export function FaqManager({
             ))}
           </NativeSelect>
         </FormField>
-        <Button onClick={() => setDraft(blank(propertyId))}>
+        <Button size="lg" className="h-11 px-4" onClick={() => setDraft(blank(propertyId))}>
           <PlusIcon /> Add question
         </Button>
       </div>
 
       {visible.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-border bg-card p-10 text-center text-sm text-muted-foreground">
+        <p className="rounded-xl border border-dashed border-border px-6 py-14 text-center text-sm text-muted-foreground">
           No questions yet. Add the ones buyers ask you most on WhatsApp.
         </p>
       ) : (
-        <ul className="grid gap-3">
-          {visible.map((f) => (
-            <li key={f.id} className="rounded-xl border border-border bg-card p-5">
-              <div className="flex items-start justify-between gap-4">
-                <div className="min-w-0">
-                  <div className="flex flex-wrap gap-2">
-                    <StatusPill>{FAQ_CATEGORY_LABEL[f.category]}</StatusPill>
-                    {f.showOnHome && (
-                      <StatusPill tone="primary">
-                        <HomeIcon className="mr-1 size-3" /> On home
-                      </StatusPill>
-                    )}
-                    {!f.isPublished && <StatusPill tone="warning">Hidden</StatusPill>}
-                  </div>
-                  <p className="mt-2 font-semibold">{f.question}</p>
-                  <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{f.answer}</p>
+        <ul className="divide-y divide-border border-y border-border">
+          {visible.map((f, n) => (
+            <li key={f.id} className={cn("grid grid-cols-[minmax(0,1fr)_auto] gap-4 py-5", riseClass)} style={riseDelay(n + 2)}>
+              <div className="min-w-0">
+                <p className="text-[1.0625rem] leading-snug font-medium tracking-[-0.015em]">{f.question}</p>
+                <p className="mt-1.5 line-clamp-2 max-w-prose text-sm leading-relaxed text-muted-foreground">{f.answer}</p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <StatusPill>{FAQ_CATEGORY_LABEL[f.category]}</StatusPill>
+                  {f.showOnHome && (
+                    <StatusPill tone="primary">On home</StatusPill>
+                  )}
+                  {!f.isPublished && <StatusPill tone="warning">Hidden</StatusPill>}
                 </div>
-                <div className="flex shrink-0 gap-1">
-                  <Button variant="ghost" size="icon-sm" aria-label="Edit" onClick={() => setDraft({ ...f })}>
-                    <PencilIcon />
-                  </Button>
-                  <Button variant="ghost" size="icon-sm" aria-label="Delete" onClick={() => remove(f)} disabled={pending}>
-                    <Trash2Icon />
-                  </Button>
-                </div>
+              </div>
+              <div className="flex shrink-0 gap-1">
+                <Button variant="ghost" className="size-11 md:size-9" aria-label={`Edit: ${f.question}`} onClick={() => setDraft({ ...f })}>
+                  <PencilIcon />
+                </Button>
+                <Button variant="ghost" className="size-11 hover:bg-destructive/10 hover:text-destructive md:size-9" aria-label={`Delete: ${f.question}`} onClick={() => remove(f)} disabled={pending}>
+                  <Trash2Icon />
+                </Button>
               </div>
             </li>
           ))}
@@ -126,9 +123,9 @@ export function FaqManager({
       )}
 
       <Dialog open={draft !== null} onOpenChange={(open) => !open && setDraft(null)}>
-        <DialogContent className="sm:max-w-xl">
+        <DialogContent className="gap-6 bg-card sm:max-w-xl">
           <DialogHeader>
-            <DialogTitle>{draft?.id ? "Edit question" : "New question"}</DialogTitle>
+            <DialogTitle className="text-[1.375rem] font-light tracking-[-0.025em]">{draft?.id ? "Edit question" : "New question"}</DialogTitle>
             <DialogDescription>Write it the way buyers ask it; answer plainly in two to four sentences.</DialogDescription>
           </DialogHeader>
           {draft && (
@@ -137,7 +134,7 @@ export function FaqManager({
                 <Input id="q" value={draft.question} onChange={(e) => setDraft({ ...draft, question: e.target.value })} className={inputClass} />
               </FormField>
               <FormField label="Answer" htmlFor="a" error={errors.answer}>
-                <Textarea id="a" rows={6} value={draft.answer} onChange={(e) => setDraft({ ...draft, answer: e.target.value })} className="bg-card" />
+                <Textarea id="a" rows={6} value={draft.answer} onChange={(e) => setDraft({ ...draft, answer: e.target.value })} className={textareaClass} />
               </FormField>
               <div className="grid gap-4 sm:grid-cols-[1fr_100px]">
                 <FormField label="Category" htmlFor="c">
@@ -155,21 +152,21 @@ export function FaqManager({
               </div>
               <div className="flex flex-wrap gap-6">
                 {draft.propertyId === null && (
-                  <label className="flex items-center gap-2 text-sm">
+                  <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
                     <Switch checked={draft.showOnHome} onCheckedChange={(v) => setDraft({ ...draft, showOnHome: v })} /> Show on home page
                   </label>
                 )}
-                <label className="flex items-center gap-2 text-sm">
+                <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
                   <Switch checked={draft.isPublished} onCheckedChange={(v) => setDraft({ ...draft, isPublished: v })} /> Published
                 </label>
               </div>
             </div>
           )}
           <DialogFooter>
-            <Button variant="ghost" onClick={() => setDraft(null)}>
+            <Button variant="ghost" size="lg" className="h-11 px-4" onClick={() => setDraft(null)}>
               Cancel
             </Button>
-            <Button onClick={save} disabled={pending}>
+            <Button size="lg" className="h-11 px-5" onClick={save} disabled={pending}>
               {pending && <Loader2Icon className="animate-spin" />} Save
             </Button>
           </DialogFooter>

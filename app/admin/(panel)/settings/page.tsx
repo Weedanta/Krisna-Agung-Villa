@@ -9,8 +9,8 @@ export const metadata: Metadata = { title: "Settings" };
 export default async function SettingsPage() {
   const [ctx, settings] = await Promise.all([getAdminContext(), getSettings()]);
   return (
-    <div className="grid gap-8">
-      <AdminPageHeader title="Settings" description="Contact details, exchange rates and home page text — no developer needed." />
+    <div className="grid gap-10">
+      <AdminPageHeader title="Settings" description="Contact details, exchange rates and home page text. No developer needed." />
       <SettingsForm settings={settings} demo={ctx.demo} />
     </div>
   );

@@ -24,12 +24,12 @@ export async function notifyNewInquiry(inquiry: InquiryInput, propertyTitle: str
     ["Country", inquiry.country],
     ["Budget", inquiry.budgetRange],
     ["Timeline", inquiry.purchaseTimeline],
-    ["Preferred date", inquiry.preferredDate ? `${inquiry.preferredDate} (${inquiry.viewingMode ?? "—"})` : null],
+    ["Preferred date", inquiry.preferredDate ? `${inquiry.preferredDate} (${inquiry.viewingMode ?? "-"})` : null],
     ["Visitor time zone", inquiry.visitorTimezone],
   ];
 
   const html = `
-    <h2 style="font-family:Georgia,serif">New inquiry — ${escape(INTENT_LABEL[inquiry.intent])}</h2>
+    <h2 style="font-family:Georgia,serif">New inquiry, ${escape(INTENT_LABEL[inquiry.intent])}</h2>
     <table cellpadding="6" style="font-family:sans-serif;font-size:14px">
       ${rows
         .filter(([, v]) => v)
@@ -47,7 +47,7 @@ export async function notifyNewInquiry(inquiry: InquiryInput, propertyTitle: str
         from,
         to: to.split(",").map((s) => s.trim()),
         reply_to: inquiry.email,
-        subject: `New inquiry: ${INTENT_LABEL[inquiry.intent]}${propertyTitle ? ` — ${propertyTitle}` : ""}`,
+        subject: `New inquiry: ${INTENT_LABEL[inquiry.intent]}${propertyTitle ? `, ${propertyTitle}` : ""}`,
         html,
       }),
     });
