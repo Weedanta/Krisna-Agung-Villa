@@ -1,95 +1,98 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { ClockIcon, MailIcon, MapPinIcon } from "lucide-react";
+import { ArrowUpRightIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageHero } from "@/components/site/page-hero";
 import { InquiryForm } from "@/components/site/inquiry-form";
 import { WhatsAppIcon } from "@/components/site/icons";
 import { LocalTime } from "@/components/site/local-time";
+import { Reveal } from "@/components/motion";
 import { getSettings } from "@/lib/data";
 import { whatsappLink } from "@/lib/whatsapp";
 import type { InquiryIntent } from "@/lib/types";
 
 export const metadata: Metadata = {
   title: "Contact Us",
-  description: "WhatsApp, email or visit our Lovina office. We usually reply within 2 hours, 08:00–20:00 Bali time.",
+  description: "WhatsApp, email or visit our Lovina office. We usually reply within 2 hours, 08:00-20:00 Bali time.",
   alternates: { canonical: "/contact" },
 };
 
 const INTENTS: InquiryIntent[] = ["viewing", "legal_docs", "negotiate", "general"];
 
+/** "6281234567890" -> "+62 812 3456 7890" for display only. */
+function formatPhone(digits: string) {
+  if (!digits.startsWith("62") || digits.length < 10) return `+${digits}`;
+  const rest = digits.slice(2);
+  return `+${digits.slice(0, 2)} ${rest.slice(0, 3)} ${rest.slice(3, 7)} ${rest.slice(7)}`.trim();
+}
+
 export default async function ContactPage({ searchParams }: PageProps<"/contact">) {
   const settings = await getSettings();
+  const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(settings.address)}`;
 
   return (
     <>
       <PageHero
-        eyebrow="Contact"
-        title={
-          <>
-            Talk to a <em className="italic">real person</em>
-          </>
-        }
+        title="Talk to a real person"
         intro="WhatsApp is the quickest. Prefer email or a call at a set time? Use the form and tell us when suits you."
       />
 
-      <section className="section-y">
-        <div className="container-page grid gap-12 lg:grid-cols-12 lg:gap-16">
-          <aside className="lg:col-span-4">
-            <ul className="grid gap-px overflow-hidden rounded-xl border border-border bg-border">
-              <li className="bg-card p-6">
-                <p className="text-eyebrow text-primary">WhatsApp</p>
-                <p className="mt-2 text-sm text-muted-foreground">{settings.responsePromise}</p>
-                <Button asChild size="xl" className="mt-4 w-full">
+      <section className="pb-24 md:pb-32">
+        <div className="container-page grid gap-16 lg:grid-cols-12 lg:gap-8">
+          <aside className="lg:col-span-5">
+            <div className="lg:sticky lg:top-32">
+              <div className="rounded-3xl bg-surface-dark p-8 text-background md:p-10">
+                <h2 className="text-h3">WhatsApp</h2>
+                <p className="mt-2 text-body text-background/70">{settings.responsePromise}.</p>
+                <p className="mt-10 text-price">{formatPhone(settings.whatsapp)}</p>
+                <Button asChild size="xl" variant="light" className="mt-6 w-full sm:w-auto">
                   <a href={whatsappLink(settings.whatsapp, "Hi Villa Krisna Agung, ")} target="_blank" rel="noopener noreferrer">
-                    <WhatsAppIcon className="size-4" /> +{settings.whatsapp}
+                    <WhatsAppIcon className="size-4" /> Open a chat
                   </a>
                 </Button>
-              </li>
-              <li className="flex gap-4 bg-card p-6">
-                <MailIcon className="mt-0.5 size-5 shrink-0 text-accent" strokeWidth={1.5} />
-                <div>
-                  <p className="text-sm font-semibold">Email</p>
-                  <a href={`mailto:${settings.email}`} className="text-sm text-muted-foreground hover:text-primary">
-                    {settings.email}
-                  </a>
+              </div>
+
+              <Reveal as="dl" stagger={0.08} y={16} className="mt-10 grid">
+                <div className="grid gap-1 border-t border-border py-6 sm:grid-cols-3 sm:gap-6">
+                  <dt className="text-label">Email</dt>
+                  <dd className="sm:col-span-2">
+                    <a href={`mailto:${settings.email}`} className="link-draw text-[0.9375rem] break-all text-foreground">
+                      {settings.email}
+                    </a>
+                  </dd>
                 </div>
-              </li>
-              <li className="flex gap-4 bg-card p-6">
-                <ClockIcon className="mt-0.5 size-5 shrink-0 text-accent" strokeWidth={1.5} />
-                <div>
-                  <p className="text-sm font-semibold">Service hours</p>
-                  <p className="text-sm text-muted-foreground">{settings.serviceHours}</p>
-                  <LocalTime />
+                <div className="grid gap-1 border-t border-border py-6 sm:grid-cols-3 sm:gap-6">
+                  <dt className="text-label">Service hours</dt>
+                  <dd className="sm:col-span-2">
+                    <p className="text-[0.9375rem]">{settings.serviceHours}</p>
+                    <LocalTime />
+                  </dd>
                 </div>
-              </li>
-              <li className="flex gap-4 bg-card p-6">
-                <MapPinIcon className="mt-0.5 size-5 shrink-0 text-accent" strokeWidth={1.5} />
-                <div>
-                  <p className="text-sm font-semibold">Office</p>
-                  <p className="text-sm text-muted-foreground">{settings.address}</p>
-                  <a
-                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(settings.address)}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-1 inline-block text-sm font-semibold text-primary underline-offset-4 hover:underline"
-                  >
-                    Open in Google Maps
-                  </a>
+                <div className="grid gap-1 border-y border-border py-6 sm:grid-cols-3 sm:gap-6">
+                  <dt className="text-label">Office</dt>
+                  <dd className="sm:col-span-2">
+                    <p className="text-[0.9375rem]">{settings.address}</p>
+                    <a
+                      href={mapsUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="link-draw mt-2 inline-flex items-center gap-1 text-sm font-medium text-accent"
+                    >
+                      Open in Google Maps <ArrowUpRightIcon className="size-4" aria-hidden="true" />
+                    </a>
+                  </dd>
                 </div>
-              </li>
-            </ul>
+              </Reveal>
+            </div>
           </aside>
 
-          <div id="inquire" className="scroll-mt-24 lg:col-span-8">
+          <div id="inquire" className="scroll-mt-28 lg:col-span-6 lg:col-start-7">
             <h2 className="text-h2">Send us a message</h2>
-            <p className="mt-3 text-body text-muted-foreground">Tell us what you&apos;re looking for — budget, area, timing — and we&apos;ll reply personally.</p>
-            <div className="mt-8">
-              <Suspense
-                fallback={
-                  <ContactForm intent="general" responsePromise={settings.responsePromise} whatsapp={settings.whatsapp} />
-                }
-              >
+            <p className="mt-4 max-w-lg text-body text-muted-foreground">
+              Tell us what you&apos;re looking for: budget, area and timing. We&apos;ll reply personally.
+            </p>
+            <div className="mt-10">
+              <Suspense fallback={<ContactForm intent="general" responsePromise={settings.responsePromise} whatsapp={settings.whatsapp} />}>
                 <IntentFromQuery searchParams={searchParams} responsePromise={settings.responsePromise} whatsapp={settings.whatsapp} />
               </Suspense>
             </div>
@@ -111,13 +114,5 @@ async function IntentFromQuery({
 }
 
 function ContactForm({ intent, responsePromise, whatsapp }: { intent: InquiryIntent; responsePromise: string; whatsapp: string }) {
-  return (
-    <InquiryForm
-      key={intent}
-      source="contact_page"
-      defaultIntent={intent}
-      responsePromise={responsePromise}
-      whatsappNumber={whatsapp}
-    />
-  );
+  return <InquiryForm key={intent} source="contact_page" defaultIntent={intent} responsePromise={responsePromise} whatsappNumber={whatsapp} />;
 }

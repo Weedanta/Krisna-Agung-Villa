@@ -18,7 +18,7 @@ type Check = { label: string; weight: number; ok: (p: CompletenessInput, faqCoun
 
 const wordCount = (text: string) => text.trim().split(/\s+/).filter(Boolean).length;
 
-// Weights from PRD §12 — each check maps to a visitor question that the page must answer.
+// Weights from PRD §12: each check maps to a visitor question that the page must answer.
 const CHECKS: Check[] = [
   { label: "At least 8 photos", weight: 20, ok: (p) => p.images.length >= 8 },
   { label: "Ownership type", weight: 15, ok: (p) => p.ownership !== null },

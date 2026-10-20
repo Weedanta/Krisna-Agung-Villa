@@ -1,4 +1,4 @@
-// Domain types — mirror the Supabase schema in supabase/migrations (PRD §12).
+// Domain types: mirror the Supabase schema in supabase/migrations (PRD §12).
 
 export type PropertyType = "villa" | "land" | "house";
 export type ListingType = "sale" | "rent" | "leasehold";
@@ -148,6 +148,15 @@ export type SiteSettings = {
   fxRates: FxRates;
   socials: { instagram?: string; facebook?: string; youtube?: string };
   hero: { headline: string; emphasis: string; subheadline: string; imageUrl: string };
+};
+
+export type Testimonial = {
+  id: string;
+  quote: string;
+  name: string;
+  detail: string; // where they are from and what they bought, e.g. "Utrecht. Leasehold in Lovina, 2025"
+  photoUrl: string;
+  propertyId: string | null;
 };
 
 export type Post = {

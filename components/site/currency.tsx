@@ -99,7 +99,7 @@ export function Price({ idr, period = "total", size = "card", className }: Price
 
   if (idr === null) {
     return (
-      <p className={cn("font-semibold text-foreground", size === "large" ? "text-2xl" : "text-base", className)}>
+      <p className={cn("text-foreground", size === "large" ? "text-price" : "text-lg tracking-[-0.01em]", className)}>
         Price on request
       </p>
     );
@@ -110,9 +110,9 @@ export function Price({ idr, period = "total", size = "card", className }: Price
 
   return (
     <div className={className}>
-      <p className={cn("text-foreground", size === "large" ? "text-price" : "text-lg font-semibold tabular-nums")}>
+      <p className={cn("text-foreground", size === "large" ? "text-price" : "text-lg tracking-[-0.01em] tabular-nums")}>
         {formatPrice(idr, "IDR")}
-        {suffix && <span className="text-sm font-medium text-muted-foreground">{suffix}</span>}
+        {suffix && <span className="ml-0.5 text-sm tracking-normal text-muted-foreground">{suffix}</span>}
       </p>
       {showEstimate && (
         <Tooltip>

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
 import { toast } from "sonner";
-import { AlertTriangleIcon, ExternalLinkIcon, Loader2Icon, PlusIcon, Trash2Icon } from "lucide-react";
+import { ArrowRightIcon, CheckIcon, ExternalLinkIcon, Loader2Icon, PlusIcon, Trash2Icon } from "lucide-react";
 import { saveProperty } from "@/app/admin/actions";
 import { completeness, PUBLISH_WARNING_THRESHOLD } from "@/lib/completeness";
 import { slugify, uniqueSlug } from "@/lib/slug";
@@ -16,7 +16,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { AdminPageHeader, FormField, inputClass, NativeSelect, Panel } from "./ui";
+import { AdminPageHeader, FormField, inputClass, NativeSelect, Notice, Panel, riseClass, textareaClass } from "./ui";
 import { PhotoManager } from "./photo-manager";
 import { cn } from "@/lib/utils";
 
@@ -161,7 +161,7 @@ export function PropertyForm({
 
   function submit() {
     if (values.status === "published" && score.score < PUBLISH_WARNING_THRESHOLD) {
-      toast.warning(`Publishing at ${score.score}% — buyers will see “Ask us” for: ${score.missing.slice(0, 2).join(", ")}.`);
+      toast.warning(`Publishing at ${score.score}%. Buyers will see "Ask us" for: ${score.missing.slice(0, 2).join(", ")}.`);
     }
     startTransition(async () => {
       const result = await saveProperty(values);
@@ -181,35 +181,32 @@ export function PropertyForm({
   const isRent = values.listingType === "rent";
 
   return (
-    <div className="grid gap-8">
+    <div className="grid gap-8 pb-20 lg:pb-0">
       <AdminPageHeader
         title={property ? "Edit property" : "New property"}
-        description={property ? property.title : "Start with the basics — you can save a draft at any time."}
+        description={property ? property.title : "Start with the basics. You can save a draft at any time."}
         actions={
           <>
             {property && (property.status === "published" || property.status === "sold") && (
-              <Button asChild variant="outline" size="xl" className="h-10">
+              <Button asChild variant="outline" size="lg" className="h-11 bg-card px-4">
                 <Link href={`/properties/${property.slug}`} target="_blank">
                   <ExternalLinkIcon /> View
                 </Link>
               </Button>
             )}
-            <Button size="xl" className="h-10" onClick={submit} disabled={pending}>
+            <Button size="lg" className="hidden h-11 px-5 lg:inline-flex" onClick={submit} disabled={pending}>
               {pending && <Loader2Icon className="animate-spin" />} Save
             </Button>
           </>
         }
       />
 
-      {demo && (
-        <p className="rounded-lg border border-warning/40 bg-warning/10 px-4 py-3 text-sm">
-          Demo mode: you can explore the form, but saving needs Supabase.
-        </p>
-      )}
+      {demo && <Notice>Demo mode: you can explore the form, but saving needs Supabase.</Notice>}
 
-      <div className="grid gap-8 lg:grid-cols-[1fr_280px]">
-        <Tabs defaultValue="basics" className="min-w-0">
-          <TabsList className="h-auto w-full flex-wrap justify-start gap-1 bg-secondary p-1">
+      <div className={cn("grid gap-8 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-10", riseClass)} style={{ animationDelay: "80ms" }}>
+        <Tabs defaultValue="basics" className="min-w-0 gap-0">
+          <div className="-mx-5 overflow-x-auto border-b border-border px-5 [scrollbar-width:none] md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden">
+            <TabsList variant="line" className="h-auto w-max justify-start gap-1 rounded-none p-0 group-data-horizontal/tabs:h-auto">
             {[
               ["basics", "Basics"],
               ["price", "Price"],
@@ -220,19 +217,24 @@ export function PropertyForm({
               ["photos", `Photos${property ? ` (${property.images.length})` : ""}`],
               ["seo", "SEO"],
             ].map(([v, l]) => (
-              <TabsTrigger key={v} value={v} className="px-3 py-1.5">
+              <TabsTrigger
+                key={v}
+                value={v}
+                className="h-11 flex-none px-3 text-muted-foreground group-data-horizontal/tabs:after:bottom-0 group-data-horizontal/tabs:after:h-px hover:text-foreground data-active:text-foreground"
+              >
                 {l}
               </TabsTrigger>
             ))}
-          </TabsList>
+            </TabsList>
+          </div>
 
-          <TabsContent value="basics" className="mt-6 grid gap-6">
+          <TabsContent value="basics" className="mt-6 grid gap-6 animate-in fade-in-0 slide-in-from-bottom-1 duration-500">
             <Panel>
               <div className="grid gap-5">
                 <FormField label="Title" htmlFor="title" error={err("title")}>
                   <Input id="title" value={values.title} onChange={(e) => onTitle(e.target.value)} className={inputClass} aria-invalid={Boolean(err("title"))} />
                 </FormField>
-                <FormField label="URL" htmlFor="slug" error={err("slug")} hint={`villakrisnaagung.com/properties/${values.slug || "…"}`}>
+                <FormField label="URL" htmlFor="slug" error={err("slug")} hint={`villakrisnaagung.com/properties/${values.slug || "..."}`}>
                   <Input
                     id="slug"
                     value={values.slug}
@@ -245,10 +247,10 @@ export function PropertyForm({
                   />
                 </FormField>
                 <FormField label="Summary" htmlFor="summary" hint="One sentence shown under the title and in search results." error={err("summary")}>
-                  <Textarea id="summary" rows={2} value={values.summary} onChange={(e) => set("summary", e.target.value)} className="bg-card" />
+                  <Textarea id="summary" rows={2} value={values.summary} onChange={(e) => set("summary", e.target.value)} className={textareaClass} />
                 </FormField>
                 <FormField label="Description" htmlFor="description" hint={`Blank line = new paragraph. ${values.description.trim().split(/\s+/).filter(Boolean).length} words (150+ recommended).`}>
-                  <Textarea id="description" rows={10} value={values.description} onChange={(e) => set("description", e.target.value)} className="bg-card" />
+                  <Textarea id="description" rows={10} value={values.description} onChange={(e) => set("description", e.target.value)} className={textareaClass} />
                 </FormField>
               </div>
             </Panel>
@@ -270,10 +272,10 @@ export function PropertyForm({
                 </FormField>
                 <FormField label="Status" htmlFor="status" error={err("status")}>
                   <NativeSelect id="status" value={values.status} onChange={(e) => set("status", e.target.value as Values["status"])}>
-                    <option value="draft">Draft — not public</option>
+                    <option value="draft">Draft (not public)</option>
                     <option value="published">Published</option>
-                    <option value="sold">Sold — public with “Sold” label</option>
-                    <option value="archived">Archived — hidden</option>
+                    <option value="sold">Sold (public, marked as sold)</option>
+                    <option value="archived">Archived (hidden)</option>
                   </NativeSelect>
                 </FormField>
               </div>
@@ -285,7 +287,7 @@ export function PropertyForm({
                 <NumberField label="Land (m²)" k="landSizeM2" values={values} set={set} err={err} />
                 <FormField label="Furnishing" htmlFor="furnishing">
                   <NativeSelect id="furnishing" value={values.furnishing} onChange={(e) => set("furnishing", e.target.value)}>
-                    <option value="">—</option>
+                    <option value="">Not set</option>
                     <option value="furnished">Fully furnished</option>
                     <option value="semi">Semi-furnished</option>
                     <option value="unfurnished">Unfurnished</option>
@@ -302,15 +304,15 @@ export function PropertyForm({
             <Panel title="Amenities">
               <CheckGrid options={AMENITY_LABEL} selected={values.amenities} onChange={(v) => set("amenities", v)} />
               <FormField label="Video or virtual tour URL" htmlFor="videoUrl" error={err("videoUrl")} className="mt-5">
-                <Input id="videoUrl" value={values.videoUrl} onChange={(e) => set("videoUrl", e.target.value)} placeholder="https://youtube.com/…" className={inputClass} />
+                <Input id="videoUrl" value={values.videoUrl} onChange={(e) => set("videoUrl", e.target.value)} placeholder="https://youtube.com/watch?v=" className={inputClass} />
               </FormField>
             </Panel>
           </TabsContent>
 
-          <TabsContent value="price" className="mt-6">
+          <TabsContent value="price" className="mt-6 animate-in fade-in-0 slide-in-from-bottom-1 duration-500">
             <Panel title="Price" description="Always in IDR. Visitors see an estimate in their own currency.">
               <div className="grid gap-5 sm:grid-cols-2">
-                <FormField label="Price (IDR)" htmlFor="priceIdr" hint="Leave empty for “Price on request”." error={err("priceIdr")}>
+                <FormField label="Price (IDR)" htmlFor="priceIdr" hint={'Leave empty to show "Price on request".'} error={err("priceIdr")}>
                   <Input id="priceIdr" inputMode="numeric" value={values.priceIdr} onChange={(e) => set("priceIdr", e.target.value.replace(/[^\d]/g, ""))} className={inputClass} />
                 </FormField>
                 <FormField label="Price is" htmlFor="pricePeriod">
@@ -330,18 +332,18 @@ export function PropertyForm({
             </Panel>
           </TabsContent>
 
-          <TabsContent value="ownership" className="mt-6 grid gap-6">
+          <TabsContent value="ownership" className="mt-6 grid gap-6 animate-in fade-in-0 slide-in-from-bottom-1 duration-500">
             {isRent ? (
               <Panel>
                 <p className="text-sm text-muted-foreground">Ownership and legal details are not shown for rentals.</p>
               </Panel>
             ) : (
               <>
-                <Panel title="Ownership" description="Answers “Can I own this?” — the first question foreign buyers ask.">
+                <Panel title="Ownership" description={'Answers "Can I own this?", the first question foreign buyers ask.'}>
                   <div className="grid gap-5 sm:grid-cols-3">
                     <FormField label="Title type" htmlFor="ownership">
                       <NativeSelect id="ownership" value={values.ownership} onChange={(e) => set("ownership", e.target.value)}>
-                        <option value="">Not set — show “Ask us”</option>
+                        <option value="">Not set (shows &quot;Ask us&quot;)</option>
                         {Object.entries(OWNERSHIP_LABEL).map(([k, l]) => (
                           <option key={k} value={k}>
                             {l}
@@ -363,10 +365,10 @@ export function PropertyForm({
                     )}
                   </div>
                   <FormField label="Note for foreign buyers" htmlFor="foreignEligibility" className="mt-5">
-                    <Textarea id="foreignEligibility" rows={3} value={values.foreignEligibility} onChange={(e) => set("foreignEligibility", e.target.value)} className="bg-card" />
+                    <Textarea id="foreignEligibility" rows={3} value={values.foreignEligibility} onChange={(e) => set("foreignEligibility", e.target.value)} className={textareaClass} />
                   </FormField>
                 </Panel>
-                <Panel title="Legal checklist" description="Documents marked “Ask us” are hidden and replaced by an ask button.">
+                <Panel title="Legal checklist" description={'Documents marked "Ask us" are hidden and replaced by an ask button.'}>
                   <Repeater
                     rows={values.legalDocs}
                     onChange={(r) => set("legalDocs", r)}
@@ -390,12 +392,12 @@ export function PropertyForm({
             )}
           </TabsContent>
 
-          <TabsContent value="location" className="mt-6 grid gap-6">
+          <TabsContent value="location" className="mt-6 grid gap-6 animate-in fade-in-0 slide-in-from-bottom-1 duration-500">
             <Panel title="Location">
               <div className="grid gap-5 sm:grid-cols-2">
                 <FormField label="Area" htmlFor="areaId">
                   <NativeSelect id="areaId" value={values.areaId} onChange={(e) => set("areaId", e.target.value)}>
-                    <option value="">—</option>
+                    <option value="">Not set</option>
                     {areas.map((a) => (
                       <option key={a.slug} value={a.slug}>
                         {a.name}
@@ -441,8 +443,8 @@ export function PropertyForm({
             </Panel>
           </TabsContent>
 
-          <TabsContent value="costs" className="mt-6">
-            <Panel title={isRent ? "Deposit & extra costs" : "Costs on top of the price"} description="Shown with a “not legal or tax advice” note.">
+          <TabsContent value="costs" className="mt-6 animate-in fade-in-0 slide-in-from-bottom-1 duration-500">
+            <Panel title={isRent ? "Deposit & extra costs" : "Costs on top of the price"} description={'Shown with a "not legal or tax advice" note.'}>
               <Repeater
                 rows={values.extraCosts}
                 onChange={(r) => set("extraCosts", r)}
@@ -452,16 +454,16 @@ export function PropertyForm({
                 render={(row, update) => (
                   <div className="grid flex-1 gap-2 sm:grid-cols-2">
                     <Input aria-label="Item" placeholder="e.g. Notary / PPAT fee" value={row.item} onChange={(e) => update({ ...row, item: e.target.value })} className={inputClass} />
-                    <Input aria-label="Estimate" placeholder="e.g. ≈ 1%" value={row.estimate} onChange={(e) => update({ ...row, estimate: e.target.value })} className={inputClass} />
+                    <Input aria-label="Estimate" placeholder="e.g. about 1%" value={row.estimate} onChange={(e) => update({ ...row, estimate: e.target.value })} className={inputClass} />
                   </div>
                 )}
               />
             </Panel>
           </TabsContent>
 
-          <TabsContent value="rental" className="mt-6">
+          <TabsContent value="rental" className="mt-6 animate-in fade-in-0 slide-in-from-bottom-1 duration-500">
             {isRent ? (
-              <Panel title="Rental terms" description="Answers “When can I move in and what's included?”">
+              <Panel title="Rental terms" description={"Answers \"When can I move in and what's included?\""}>
                 <div className="grid gap-5 sm:grid-cols-2">
                   <FormField label="Available from" htmlFor="availableFrom" error={err("availableFrom")}>
                     <Input id="availableFrom" type="date" value={values.availableFrom} onChange={(e) => set("availableFrom", e.target.value)} className={inputClass} />
@@ -470,7 +472,7 @@ export function PropertyForm({
                     <Input id="minimumStay" value={values.minimumStay} onChange={(e) => set("minimumStay", e.target.value)} placeholder="e.g. 12 months" className={inputClass} />
                   </FormField>
                 </div>
-                <p className="mt-6 mb-3 text-sm font-medium">Included in the rent</p>
+                <p className="mt-7 mb-3 text-[0.8125rem] font-medium">Included in the rent</p>
                 <CheckGrid options={INCLUDED_LABEL} selected={values.included} onChange={(v) => set("included", v)} />
               </Panel>
             ) : (
@@ -479,14 +481,14 @@ export function PropertyForm({
                   <NumberField label="Typical nightly rate (IDR)" k="rentalNightlyIdr" values={values} set={set} err={err} />
                   <NumberField label="Occupancy (%)" k="rentalOccupancyPct" values={values} set={set} err={err} />
                 </div>
-                <FormField label="Source" htmlFor="rentalSourceNote" className="mt-5" hint="e.g. “Based on 2025 bookings of three comparable villas.”">
+                <FormField label="Source" htmlFor="rentalSourceNote" className="mt-5" hint={'e.g. "Based on 2025 bookings of three comparable villas."'}>
                   <Input id="rentalSourceNote" value={values.rentalSourceNote} onChange={(e) => set("rentalSourceNote", e.target.value)} className={inputClass} />
                 </FormField>
               </Panel>
             )}
           </TabsContent>
 
-          <TabsContent value="photos" className="mt-6">
+          <TabsContent value="photos" className="mt-6 animate-in fade-in-0 slide-in-from-bottom-1 duration-500">
             {property ? (
               <PhotoManager key={property.images.map((i) => i.id).join()} propertyId={property.id} initial={property.images} demo={demo} />
             ) : (
@@ -496,45 +498,64 @@ export function PropertyForm({
             )}
           </TabsContent>
 
-          <TabsContent value="seo" className="mt-6">
+          <TabsContent value="seo" className="mt-6 animate-in fade-in-0 slide-in-from-bottom-1 duration-500">
             <Panel title="Search engines" description="Leave empty to use the title and summary.">
               <div className="grid gap-5">
                 <FormField label={`SEO title (${values.seoTitle.length}/70)`} htmlFor="seoTitle" error={err("seoTitle")}>
                   <Input id="seoTitle" value={values.seoTitle} onChange={(e) => set("seoTitle", e.target.value)} className={inputClass} />
                 </FormField>
                 <FormField label={`Meta description (${values.seoDescription.length}/170)`} htmlFor="seoDescription" error={err("seoDescription")}>
-                  <Textarea id="seoDescription" rows={3} value={values.seoDescription} onChange={(e) => set("seoDescription", e.target.value)} className="bg-card" />
+                  <Textarea id="seoDescription" rows={3} value={values.seoDescription} onChange={(e) => set("seoDescription", e.target.value)} className={textareaClass} />
                 </FormField>
               </div>
             </Panel>
           </TabsContent>
         </Tabs>
 
-        <aside className="lg:sticky lg:top-6 lg:self-start">
-          <Panel title="Completeness" description="How many buyer questions this page answers.">
-            <div className="flex items-end justify-between">
-              <span className={cn("font-display text-[3rem] leading-none", score.score < PUBLISH_WARNING_THRESHOLD && "text-warning")}>{score.score}%</span>
-              <span className="text-xs text-muted-foreground">target ≥ 80%</span>
+        <aside className="lg:sticky lg:top-8 lg:self-start" aria-labelledby="completeness-title">
+          <section className="rounded-xl border border-border bg-card p-5 md:p-6">
+            <h2 id="completeness-title" className="text-[1.0625rem] font-medium tracking-[-0.015em]">
+              Completeness
+            </h2>
+            <p className="mt-1 text-sm text-muted-foreground">How many buyer questions this page answers.</p>
+            <div className="mt-6 flex items-end justify-between gap-4">
+              <span
+                aria-live="polite"
+                className={cn("text-[3.5rem] leading-[0.9] font-light tracking-[-0.05em] tabular-nums", score.score < PUBLISH_WARNING_THRESHOLD && "text-warning")}
+              >
+                {score.score}%
+              </span>
+              <span className="pb-1 text-label">Target 80% or more</span>
             </div>
-            <Progress value={score.score} className="mt-3 h-2" />
+            <Progress value={score.score} className="mt-4 h-[3px] bg-border [&>[data-slot=progress-indicator]]:duration-700 [&>[data-slot=progress-indicator]]:ease-(--ease-expo)" />
             {score.missing.length > 0 ? (
-              <ul className="mt-5 grid gap-2 text-sm">
+              <ul className="mt-6 divide-y divide-border border-t border-border text-sm">
                 {score.missing.map((m) => (
-                  <li key={m} className="flex gap-2 text-muted-foreground">
-                    <AlertTriangleIcon className="mt-0.5 size-3.5 shrink-0 text-warning" /> {m}
+                  <li key={m} className="flex items-start gap-2.5 py-2.5 text-muted-foreground animate-in fade-in-0 duration-300">
+                    <span aria-hidden="true" className="mt-[0.45rem] size-1.5 shrink-0 rounded-full bg-warning" /> {m}
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="mt-5 text-sm text-success">Every key question is answered.</p>
+              <p className="mt-6 flex items-center gap-2 border-t border-border pt-4 text-sm text-success">
+                <CheckIcon className="size-4" aria-hidden="true" /> Every key question is answered.
+              </p>
             )}
             {property && (
-              <Link href={`/admin/faqs?property=${property.id}`} className="mt-5 inline-block text-sm font-semibold text-primary underline-offset-4 hover:underline">
-                Manage this property&apos;s FAQs ({faqCount}) →
+              <Link href={`/admin/faqs?property=${property.id}`} className="group mt-5 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-accent">
+                <span className="link-draw">Manage this property&apos;s FAQs ({faqCount})</span>
+                <ArrowRightIcon className="size-3.5 transition-transform duration-500 ease-(--ease-expo) group-hover:translate-x-0.5" aria-hidden="true" />
               </Link>
             )}
-          </Panel>
+          </section>
         </aside>
+      </div>
+
+      <div className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-3 border-t border-border bg-card px-5 py-3 lg:hidden">
+        <p className={cn("text-sm tabular-nums", score.score < PUBLISH_WARNING_THRESHOLD ? "text-warning" : "text-muted-foreground")}>{score.score}% complete</p>
+        <Button size="lg" className="ml-auto h-11 px-6" onClick={submit} disabled={pending}>
+          {pending && <Loader2Icon className="animate-spin" />} Save
+        </Button>
       </div>
     </div>
   );
@@ -564,7 +585,7 @@ function NumberField({
 
 function ToggleField({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
   return (
-    <label className="flex cursor-pointer items-center gap-3 text-sm">
+    <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
       <Switch checked={checked} onCheckedChange={onChange} />
       {label}
     </label>
@@ -573,17 +594,32 @@ function ToggleField({ label, checked, onChange }: { label: string; checked: boo
 
 function CheckGrid({ options, selected, onChange }: { options: Record<string, string>; selected: string[]; onChange: (v: string[]) => void }) {
   return (
-    <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+    <div className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-2 sm:grid-cols-3">
       {Object.entries(options).map(([key, label]) => {
         const on = selected.includes(key);
         return (
-          <label key={key} className={cn("flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2 text-sm", on ? "border-primary bg-primary/5" : "border-border")}>
+          <label
+            key={key}
+            className={cn(
+              "relative flex min-h-11 cursor-pointer items-center gap-2.5 rounded-md border px-3 py-2 text-sm transition-colors duration-300 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent",
+              on ? "border-foreground/60 bg-foreground/[0.04] text-foreground" : "border-border text-muted-foreground hover:border-foreground/30 hover:text-foreground",
+            )}
+          >
             <input
               type="checkbox"
               checked={on}
               onChange={() => onChange(on ? selected.filter((s) => s !== key) : [...selected, key])}
-              className="accent-(--primary)"
+              className="peer sr-only"
             />
+            <span
+              aria-hidden="true"
+              className={cn(
+                "grid size-4 shrink-0 place-items-center rounded-[4px] border transition-colors duration-300",
+                on ? "border-foreground bg-foreground text-background" : "border-input bg-card",
+              )}
+            >
+              {on && <CheckIcon className="size-3" strokeWidth={2.5} />}
+            </span>
             {label}
           </label>
         );
@@ -609,17 +645,23 @@ function Repeater<T>({
 }) {
   return (
     <div className="grid gap-3">
-      {rows.length === 0 && <p className="text-sm text-muted-foreground">Nothing added yet.</p>}
+      {rows.length === 0 && <p className="rounded-md border border-dashed border-border px-4 py-5 text-sm text-muted-foreground">Nothing added yet.</p>}
       {rows.map((row, i) => (
-        <div key={i} className="flex items-start gap-2">
+        <div key={i} className="flex items-start gap-2 border-b border-border pb-3 animate-in fade-in-0 slide-in-from-top-1 duration-300 last-of-type:border-b-0 sm:border-b-0 sm:pb-0">
           {render(row, (next) => onChange(rows.map((r, j) => (j === i ? next : r))))}
-          <Button type="button" variant="ghost" size="icon-lg" aria-label="Remove row" onClick={() => onChange(rows.filter((_, j) => j !== i))}>
+          <Button
+            type="button"
+            variant="ghost"
+            className="size-11 shrink-0 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+            aria-label="Remove row"
+            onClick={() => onChange(rows.filter((_, j) => j !== i))}
+          >
             <Trash2Icon />
           </Button>
         </div>
       ))}
-      {error && <p className="text-xs text-destructive">{error}</p>}
-      <Button type="button" variant="outline" size="sm" className="w-fit" onClick={() => onChange([...rows, blank])}>
+      {error && <p className="text-[0.8125rem] text-destructive">{error}</p>}
+      <Button type="button" variant="outline" size="lg" className="h-11 w-fit bg-card px-4" onClick={() => onChange([...rows, blank])}>
         <PlusIcon /> {addLabel}
       </Button>
     </div>
