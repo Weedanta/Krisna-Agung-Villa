@@ -17,7 +17,7 @@ export function ViewingCta({ propertyTitle, onClick, ...props }: ComponentProps<
         if (!propertyTitle) return;
         window.dispatchEvent(
           new CustomEvent<AskDetail>(ASK_EVENT, {
-            detail: { intent: "viewing", message: `I'd like to book a viewing of ${propertyTitle}.` },
+            detail: { intent: "viewing", message: `I'd like to arrange a private site visit to see ${propertyTitle}.` },
           }),
         );
       }}
