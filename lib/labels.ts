@@ -82,9 +82,9 @@ export const FAQ_CATEGORY_LABEL: Record<FaqCategory, string> = {
 };
 
 export const INTENT_LABEL: Record<InquiryIntent, string> = {
-  viewing: "Schedule a viewing",
-  legal_docs: "Ask about documents",
-  negotiate: "Discuss the price",
+  viewing: "Arrange a site visit",
+  legal_docs: "Request plans and documents",
+  negotiate: "Request the price list",
   general: "General question",
 };
 
@@ -114,6 +114,20 @@ export const AMENITY_LABEL: Record<string, string> = {
   beach_access: "Direct beach access",
   gazebo: "Bale / gazebo",
   laundry: "Laundry room",
+  hill_view: "Hill view",
+  sunrise_view: "Sunrise view",
+  sunset_view: "Panoramic sunset view",
+  rooftop_lounge: "Rooftop lounge",
+  mini_bar: "Mini bar",
+  carport: "Carport",
+  sun_deck: "Sun deck",
+  bbq_area: "Barbecue area",
+  sunken_living: "Sunken living area",
+  private_terrace: "Private terrace",
+  customisable_design: "Customisable design",
+  glass_facade: "Expansive glass façades",
+  indoor_outdoor_living: "Indoor–outdoor living",
+  modern_tropical: "Modern tropical architecture",
 };
 
 export const INCLUDED_LABEL: Record<string, string> = {
@@ -141,6 +155,17 @@ export function ownershipBadge(p: Pick<Property, "ownership">): string | null {
 export function formatArea(m2: number | null): string | null {
   if (m2 === null) return null;
   return `${new Intl.NumberFormat("en-US").format(m2)} m²`;
+}
+
+/** Land size as listed: "From 200 m²" when the plot size is a starting size. */
+export function formatLand(p: Pick<Property, "landSizeM2" | "landSizeFrom">): string | null {
+  const area = formatArea(p.landSizeM2);
+  return area && p.landSizeFrom ? `From ${area}` : area;
+}
+
+/** Building size, or the note that replaces it ("Subject to design"). */
+export function formatBuilding(p: Pick<Property, "buildingSizeM2" | "buildingSizeNote">): string | null {
+  return formatArea(p.buildingSizeM2) ?? p.buildingSizeNote ?? null;
 }
 
 export function formatDate(iso: string, opts: Intl.DateTimeFormatOptions = { day: "numeric", month: "long", year: "numeric" }) {

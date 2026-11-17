@@ -19,7 +19,15 @@ export type Furnishing = "furnished" | "semi" | "unfurnished";
 export type NearbyKind = "beach" | "airport" | "town" | "hospital" | "market" | "restaurant" | "school" | "other";
 
 export type LegalDoc = { doc: string; status: DocStatus; note?: string };
-export type NearbyPlace = { place: string; kind: NearbyKind; minutes: number };
+export type NearbyPlace = {
+  place: string;
+  kind: NearbyKind;
+  minutes: number;
+  /** Optional brochure-style details: what it offers, distance, and a travel-time label that overrides the minutes. */
+  detail?: string;
+  distance?: string;
+  travel?: string;
+};
 export type ExtraCost = { item: string; estimate: string; note?: string };
 
 export type PropertyImage = {
@@ -75,6 +83,12 @@ export type Property = {
   bathrooms: number | null;
   buildingSizeM2: number | null;
   landSizeM2: number | null;
+  /** Land size is a starting size ("from 200 m²"). */
+  landSizeFrom?: boolean;
+  /** Shown when the building size is not fixed, e.g. "Subject to design". */
+  buildingSizeNote?: string | null;
+  /** Planned number of units of this villa type. */
+  plannedUnits?: number | null;
   yearBuilt: number | null;
   furnishing: Furnishing | null;
   amenities: string[];
