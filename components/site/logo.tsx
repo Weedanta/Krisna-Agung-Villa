@@ -1,20 +1,22 @@
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 
-/** Plain wordmark. Replace with the client's logo file when it exists (PRD OQ4). */
+/** Wordmark after the brochure: LOVINA SKY over "Villas & Residence". */
 export function Logo({ tone = "dark", className }: { tone?: "dark" | "light"; className?: string }) {
   return (
     <Link
       href="/"
-      aria-label="Villa Krisna Agung, home"
+      aria-label="Lovina Sky Villas & Residence, home"
       className={cn(
-        "inline-flex items-baseline gap-1.5 text-[1.0625rem] leading-none font-medium tracking-[-0.02em] whitespace-nowrap",
+        "inline-flex flex-col leading-none whitespace-nowrap",
         tone === "light" ? "text-background" : "text-foreground",
         className,
       )}
     >
-      Krisna Agung
-      <span className={cn("text-[0.8125rem] font-normal", tone === "light" ? "text-background/60" : "text-muted-foreground")}>villas</span>
+      <span className="text-[1.0625rem] font-medium tracking-[0.14em]">LOVINA SKY</span>
+      <span className={cn("mt-1 text-[0.625rem] tracking-[0.22em] uppercase", tone === "light" ? "text-background/60" : "text-muted-foreground")}>
+        Villas &amp; Residence
+      </span>
     </Link>
   );
 }

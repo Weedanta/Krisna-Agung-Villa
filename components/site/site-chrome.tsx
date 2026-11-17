@@ -7,7 +7,7 @@ import { WhatsAppFloat } from "./whatsapp-float";
 
 export async function SiteChrome({ overlay = false, children }: { overlay?: boolean; children: ReactNode }) {
   const settings = await getSettings();
-  const wa = whatsappLink(settings.whatsapp, "Hi Villa Krisna Agung, I have a question about a property.");
+  const wa = whatsappLink(settings.whatsapp, "Hi Lovina Sky, I have a question about the villas.");
   return (
     <>
       <a
