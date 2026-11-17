@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { LegalPage } from "@/components/content/legal-page";
 import { getSettings } from "@/lib/data";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Terms of Use",
-  alternates: { canonical: "/terms" },
-};
+  description: "Terms for using the Lovina Sky Villas & Residence website.",
+  path: "/terms",
+});
 
 export default async function TermsPage() {
   const s = await getSettings();

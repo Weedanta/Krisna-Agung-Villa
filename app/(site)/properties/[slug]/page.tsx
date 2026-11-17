@@ -21,7 +21,9 @@ import { SectionNav, type SectionNavItem } from "@/components/listing/section-na
 import { ViewingCta } from "@/components/listing/viewing-cta";
 import { getAreas, getPropertyBySlug, getPropertyFaqs, getPublicProperties, getSettings, getSimilarProperties } from "@/lib/data";
 import { amenityLabel, formatArea, formatBuilding, formatDriveTime, formatLand, FURNISHING_LABEL, LISTING_LABEL, OWNERSHIP_LABEL, OWNERSHIP_SHORT, TYPE_LABEL } from "@/lib/labels";
-import { absoluteUrl } from "@/lib/site";
+import { absoluteUrl, SITE_URL } from "@/lib/site";
+import { pageMetadata } from "@/lib/seo";
+import { breadcrumbJsonLd } from "@/lib/structured-data";
 import { whatsappLink } from "@/lib/whatsapp";
 import type { Property, PropertyImage } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -37,16 +39,13 @@ export async function generateMetadata({ params }: PageProps<"/properties/[slug]
   if (!p) return { title: "Property not found", robots: { index: false } };
   const cover = p.images[0];
   return {
-    title: p.seoTitle ?? p.title,
-    description: p.seoDescription ?? p.summary,
-    alternates: { canonical: `/properties/${p.slug}` },
-    robots: p.status === "sold" ? { index: false, follow: true } : undefined,
-    openGraph: {
-      title: p.title,
-      description: p.summary,
-      url: `/properties/${p.slug}`,
+    ...pageMetadata({
+      title: p.seoTitle ?? p.title,
+      description: p.seoDescription ?? p.summary,
+      path: `/properties/${p.slug}`,
       images: cover ? [{ url: cover.url, alt: cover.alt }] : undefined,
-    },
+    }),
+    robots: p.status === "sold" ? { index: false, follow: true } : undefined,
   };
 }
 
@@ -153,10 +152,21 @@ async function PropertyDetail({ params }: Pick<PageProps<"/properties/[slug]">, 
     name: property.title,
     description: property.summary,
     url,
-    image: property.images.map((i) => i.url),
-    address: { "@type": "PostalAddress", addressLocality: area?.name ?? "North Bali", addressRegion: "Bali", addressCountry: "ID" },
-    ...(property.landSizeM2 ? { floorSize: { "@type": "QuantitativeValue", value: property.buildingSizeM2 ?? property.landSizeM2, unitCode: "MTK" } } : {}),
-    ...(property.bedrooms ? { numberOfRooms: property.bedrooms } : {}),
+    image: property.images.map((i) => absoluteUrl(i.url)),
+    address: {
+      "@type": "PostalAddress",
+      ...(property.address ? { streetAddress: property.address } : {}),
+      addressLocality: area?.name ?? "North Bali",
+      addressRegion: "Bali",
+      addressCountry: "ID",
+    },
+    ...(property.buildingSizeM2 ? { floorSize: { "@type": "QuantitativeValue", value: property.buildingSizeM2, unitCode: "MTK" } } : {}),
+    ...(property.bedrooms ? { numberOfBedrooms: property.bedrooms, numberOfRooms: property.bedrooms } : {}),
+    ...(property.bathrooms ? { numberOfBathroomsTotal: property.bathrooms } : {}),
+    ...(property.amenities.length > 0
+      ? { amenityFeature: property.amenities.map((a) => ({ "@type": "LocationFeatureSpecification", name: amenityLabel(a), value: true })) }
+      : {}),
+    containedInPlace: { "@id": `${SITE_URL}/#estate` },
     ...(property.priceIdr && !sold
       ? {
           offers: {
@@ -201,6 +211,13 @@ async function PropertyDetail({ params }: Pick<PageProps<"/properties/[slug]">, 
   return (
     <>
       <JsonLd data={jsonLd} />
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: "Villa types", path: "/properties" },
+          { name: property.title.split(",")[0], path: `/properties/${property.slug}` },
+        ])}
+      />
       {faqs.length > 0 && (
         <JsonLd
           data={{

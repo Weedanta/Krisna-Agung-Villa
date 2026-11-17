@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { Suspense } from "react";
 import { ArrowLeftIcon, ArrowRightIcon } from "lucide-react";
@@ -11,12 +12,12 @@ import { getAreas, getPublicProperties } from "@/lib/data";
 import type { Area, Property } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-export const metadata: Metadata = {
-  title: "The Cluster Collection: Villa Types",
+export const metadata: Metadata = pageMetadata({
+  title: "Villa Types: The Cluster Collection",
   description:
-    "Altura A, Altura B, Ravisha, Vespera and Aruna: five villa clusters at Lovina Sky, a planned 2.51-hectare estate in Lovina, North Bali.",
-  alternates: { canonical: "/properties" },
-};
+    "Altura A, Altura B, Ravisha, Vespera and Aruna: five villa clusters with private pools and rice-field, sunrise and sunset views at Lovina Sky, Lovina, North Bali.",
+  path: "/properties",
+});
 
 export default function PropertiesPage({ searchParams }: PageProps<"/properties">) {
   return (

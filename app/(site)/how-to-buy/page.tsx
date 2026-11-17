@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRightIcon, ArrowUpRightIcon } from "lucide-react";
@@ -8,11 +9,12 @@ import { getSettings } from "@/lib/data";
 import { image } from "@/lib/seed";
 import { whatsappLink } from "@/lib/whatsapp";
 
-export const metadata: Metadata = {
-  title: "The Purchase Process",
-  description: "Clear guidance from villa selection to handover at Lovina Sky Villas & Residence, Lovina, North Bali.",
-  alternates: { canonical: "/how-to-buy" },
-};
+export const metadata: Metadata = pageMetadata({
+  title: "How to Buy a Villa at Lovina Sky",
+  description:
+    "The purchase process at Lovina Sky, from choosing your villa type and unit to reservation, payment schedule, construction and handover. Request the price list on WhatsApp.",
+  path: "/how-to-buy",
+});
 
 // The Purchase Process (brochure p. 27).
 const STEPS = [

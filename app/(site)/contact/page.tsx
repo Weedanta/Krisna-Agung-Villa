@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import { Suspense } from "react";
 import { ArrowUpRightIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -10,12 +11,12 @@ import { getPublicProperties, getSettings } from "@/lib/data";
 import { formatPhone, whatsappLink } from "@/lib/whatsapp";
 import type { InquiryIntent } from "@/lib/types";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Arrange a Private Site Visit",
   description:
-    "Visit Lovina Sky on the Singaraja–Seririt Main Road in Lovina, directly opposite Ikan Bakar Tanjung Alam. WhatsApp +62 812-2662-1965.",
-  alternates: { canonical: "/contact" },
-};
+    "Visit Lovina Sky on the Singaraja–Seririt Main Road in Lovina, opposite Ikan Bakar Tanjung Alam. Request the master plan, floor plans and price list on WhatsApp +62 812-2662-1965.",
+  path: "/contact",
+});
 
 const INTENTS: InquiryIntent[] = ["viewing", "legal_docs", "negotiate", "general"];
 

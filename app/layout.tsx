@@ -4,9 +4,11 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/sonner";
 import { CurrencyProvider } from "@/components/site/currency";
 import { JsonLd } from "@/components/site/json-ld";
+import { siteGraph } from "@/lib/structured-data";
 import { SmoothScroll } from "@/components/motion/smooth-scroll";
 import { getSettings } from "@/lib/data";
 import { SITE_URL } from "@/lib/site";
+import { DEFAULT_DESCRIPTION, DEVELOPER, KEYWORDS, SHORT_NAME, SITE_NAME } from "@/lib/seo";
 import "./globals.css";
 
 const geist = Geist({
@@ -26,17 +28,39 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Lovina Sky Villas & Residence | Lovina, North Bali",
-    template: "%s | Lovina Sky",
+    default: `${SITE_NAME} | Villas in Lovina, North Bali`,
+    template: `%s | ${SHORT_NAME}`,
   },
-  description:
-    "Lovina Sky Villas & Residence: a planned 2.51-hectare estate of tropical villas in Lovina, North Bali. Your home. Your holiday. Your investment.",
-  openGraph: { type: "website", siteName: "Lovina Sky Villas & Residence", locale: "en_GB" },
-  twitter: { card: "summary_large_image" },
+  description: DEFAULT_DESCRIPTION,
+  applicationName: SITE_NAME,
+  keywords: KEYWORDS,
+  authors: [{ name: DEVELOPER }],
+  creator: DEVELOPER,
+  publisher: DEVELOPER,
+  category: "real estate",
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    siteName: SITE_NAME,
+    locale: "en_GB",
+    url: "/",
+    title: `${SITE_NAME} | Villas in Lovina, North Bali`,
+    description: DEFAULT_DESCRIPTION,
+  },
+  twitter: { card: "summary_large_image", title: `${SITE_NAME} | Villas in Lovina, North Bali`, description: DEFAULT_DESCRIPTION },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 },
+  },
+  appleWebApp: { capable: true, title: SHORT_NAME, statusBarStyle: "black-translucent" },
+  formatDetection: { telephone: false, email: false, address: false },
+  ...(process.env.GOOGLE_SITE_VERIFICATION ? { verification: { google: process.env.GOOGLE_SITE_VERIFICATION } } : {}),
 };
 
 export const viewport: Viewport = {
   themeColor: "#f3efe8",
+  colorScheme: "light",
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
@@ -45,19 +69,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${geist.variable} ${geistMono.variable} h-full`}>
       <body className="flex min-h-full flex-col">
-        <JsonLd
-          data={{
-            "@context": "https://schema.org",
-            "@type": "RealEstateAgent",
-            name: settings.companyName,
-            url: SITE_URL,
-            ...(settings.email ? { email: settings.email } : {}),
-            telephone: `+${settings.whatsapp}`,
-            address: { "@type": "PostalAddress", streetAddress: settings.address, addressLocality: "Lovina", addressRegion: "Bali", addressCountry: "ID" },
-            areaServed: ["Lovina"],
-            parentOrganization: { "@type": "Organization", name: "PT Krisna Agung", foundingDate: String(settings.foundedYear) },
-          }}
-        />
+        <JsonLd data={siteGraph(settings)} />
         <SmoothScroll />
         <CurrencyProvider rates={settings.fxRates}>
           <TooltipProvider delayDuration={150}>{children}</TooltipProvider>
