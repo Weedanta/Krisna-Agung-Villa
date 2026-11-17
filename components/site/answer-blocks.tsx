@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ArrowRightIcon, CheckIcon, InfoIcon } from "lucide-react";
-import type { Area, DocStatus, Property } from "@/lib/types";
+import type { Area, DocStatus, NearbyPlace, Property } from "@/lib/types";
 import {
   DOC_STATUS_LABEL,
   formatDate,
@@ -157,21 +157,9 @@ export function LocationBlock({ property, area }: { property: Property; area?: A
   const precision = property.showExactLocation ? 5 : 2;
   const q = hasMap ? `${property.lat!.toFixed(precision)},${property.lng!.toFixed(precision)}` : "";
   return (
-    <AnswerBlock id="location" title={area ? `Location in ${area.name}` : "Location"} question="How far is the beach, the airport and town?">
+    <AnswerBlock id="location" title={area ? `Location in ${area.name}` : "Location"} question="What is nearby, and how far is it?">
       {property.nearby.length > 0 ? (
-        <ul className="divide-y divide-border border-y border-border">
-          {[...property.nearby]
-            .sort((a, b) => a.minutes - b.minutes)
-            .map((n) => (
-              <li key={n.place} className="flex items-baseline justify-between gap-6 py-4">
-                <div className="min-w-0">
-                  <p className="font-medium">{n.place}</p>
-                  <p className="text-sm text-muted-foreground">{NEARBY_LABEL[n.kind]}</p>
-                </div>
-                <p className="shrink-0 text-h3 font-light tabular-nums">{formatDriveTime(n.minutes)}</p>
-              </li>
-            ))}
-        </ul>
+        <NearbyList places={property.nearby} />
       ) : (
         <AskUs topic="Drive times to the beach, airport and town" message={`How far is ${property.title} from the beach, the airport and the nearest hospital?`} />
       )}
@@ -191,8 +179,40 @@ export function LocationBlock({ property, area }: { property: Property; area?: A
           )}
         </figure>
       )}
-      <p className="mt-4 text-sm text-muted-foreground">Drive times are typical daytime times by car and can vary with traffic.</p>
+      <p className="mt-4 text-sm text-muted-foreground">{nearbyFootnote(property.nearby)}</p>
     </AnswerBlock>
+  );
+}
+
+/** Travel-time note matching the list: brochure figures carry their own caveat. */
+export function nearbyFootnote(places: NearbyPlace[]): string {
+  return places.some((n) => n.travel)
+    ? "Travel times are by car unless otherwise stated. All distances and times require final verification."
+    : "Drive times are typical daytime times by car and can vary with traffic.";
+}
+
+/**
+ * Places with what they offer, distance and travel time. Brochure lists keep their own order;
+ * plain drive-time lists are sorted nearest first.
+ */
+export function NearbyList({ places, tone = "default" }: { places: NearbyPlace[]; tone?: "default" | "light" }) {
+  const sorted = places.some((n) => n.travel) ? places : [...places].sort((a, b) => a.minutes - b.minutes);
+  const muted = tone === "light" ? "text-background/60" : "text-muted-foreground";
+  return (
+    <ul className={cn("divide-y border-y", tone === "light" ? "divide-background/15 border-background/15" : "divide-border border-border")}>
+      {sorted.map((n) => (
+        <li key={n.place} className="flex items-baseline justify-between gap-6 py-4">
+          <div className="min-w-0">
+            <p className="font-medium">{n.place}</p>
+            <p className={cn("text-sm", muted)}>{n.detail ?? NEARBY_LABEL[n.kind]}</p>
+          </div>
+          <div className="shrink-0 text-right">
+            <p className={cn("tabular-nums", n.travel ? "text-lg font-light" : "text-h3 font-light")}>{n.travel ?? formatDriveTime(n.minutes)}</p>
+            {n.distance && <p className={cn("text-sm tabular-nums", muted)}>{n.distance}</p>}
+          </div>
+        </li>
+      ))}
+    </ul>
   );
 }
 
