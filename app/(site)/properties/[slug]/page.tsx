@@ -20,7 +20,7 @@ import { MobileCtaBar } from "@/components/site/mobile-cta-bar";
 import { SectionNav, type SectionNavItem } from "@/components/listing/section-nav";
 import { ViewingCta } from "@/components/listing/viewing-cta";
 import { getAreas, getPropertyBySlug, getPropertyFaqs, getPublicProperties, getSettings, getSimilarProperties } from "@/lib/data";
-import { amenityLabel, formatArea, formatDriveTime, FURNISHING_LABEL, LISTING_LABEL, OWNERSHIP_LABEL, OWNERSHIP_SHORT, TYPE_LABEL } from "@/lib/labels";
+import { amenityLabel, formatArea, formatBuilding, formatDriveTime, formatLand, FURNISHING_LABEL, LISTING_LABEL, OWNERSHIP_LABEL, OWNERSHIP_SHORT, TYPE_LABEL } from "@/lib/labels";
 import { absoluteUrl } from "@/lib/site";
 import { whatsappLink } from "@/lib/whatsapp";
 import type { Property, PropertyImage } from "@/lib/types";
@@ -58,21 +58,13 @@ export default function PropertyPage({ params }: PageProps<"/properties/[slug]">
   );
 }
 
-const QUICK_CHIPS = (p: Property) =>
-  [
-    { label: "Is the price negotiable?", intent: "negotiate" as const, message: `Is the price of ${p.title} negotiable?` },
-    p.listingType !== "rent" && {
-      label: "Can I see the certificate?",
-      intent: "legal_docs" as const,
-      message: `Could you share a copy of the land certificate and permits for ${p.title}?`,
-    },
-    { label: "Video-call viewing", intent: "viewing" as const, message: `I'd like a video-call viewing of ${p.title}.` },
-    p.listingType !== "rent" && {
-      label: "Can a foreigner buy this?",
-      intent: "general" as const,
-      message: `I'm not an Indonesian citizen. How could I buy ${p.title}?`,
-    },
-  ].filter(Boolean) as { label: string; intent: "negotiate" | "legal_docs" | "viewing" | "general"; message: string }[];
+// What the brochure invites buyers to request from the sales team.
+const QUICK_CHIPS = (p: Property) => [
+  { label: "Price list and payment schedule", intent: "negotiate" as const, message: `Could you send the price list and payment schedule for ${p.title}?` },
+  { label: "Floor plans and specifications", intent: "legal_docs" as const, message: `Could you send the floor plans and specifications for ${p.title}?` },
+  { label: "Arrange a site visit", intent: "viewing" as const, message: `I'd like to arrange a private site visit to see ${p.title}.` },
+  { label: "Managed-rental illustration", intent: "general" as const, message: `Could you share the managed-rental illustration for ${p.title}?` },
+];
 
 type KeyFact = { value: string; label: string; note?: string };
 
@@ -86,13 +78,19 @@ function keyFacts(p: Property): KeyFact[] {
       note: p.furnishing ? FURNISHING_LABEL[p.furnishing] : undefined,
     },
     p.landSizeM2 !== null && {
-      value: formatArea(p.landSizeM2)!,
+      value: formatLand(p)!,
       label: "Land",
       note: p.ownership && p.listingType !== "rent" ? OWNERSHIP_LABEL[p.ownership] : undefined,
     },
-    beach && { value: formatDriveTime(beach.minutes), label: "To the beach by car", note: beach.place },
+    beach &&
+      (beach.travel
+        ? { value: beach.travel.replace(/ on foot$/, ""), label: "To the beach on foot", note: beach.place }
+        : { value: formatDriveTime(beach.minutes), label: "To the beach by car", note: beach.place }),
+    p.plannedUnits && { value: String(p.plannedUnits), label: "Planned units in this cluster" },
     p.yearBuilt !== null && { value: String(p.yearBuilt), label: "Year built" },
-  ].filter(Boolean) as KeyFact[];
+  ]
+    .filter(Boolean)
+    .slice(0, 4) as KeyFact[];
 }
 
 async function PropertyDetail({ params }: Pick<PageProps<"/properties/[slug]">, "params">) {
@@ -112,6 +110,7 @@ async function PropertyDetail({ params }: Pick<PageProps<"/properties/[slug]">, 
   const url = absoluteUrl(`/properties/${property.slug}`);
   const wa = whatsappLink(settings.whatsapp, `Hi, I'm interested in ${property.title}: ${url}`);
   const paragraphs = property.description.split(/\n{2,}/).filter(Boolean);
+  const hours = [settings.responsePromise, settings.serviceHours].filter(Boolean).join(", ");
   const location =
     property.address && area && property.address.includes(area.name)
       ? property.address
@@ -120,8 +119,9 @@ async function PropertyDetail({ params }: Pick<PageProps<"/properties/[slug]">, 
   const facts = [
     property.bedrooms !== null && { label: property.bedrooms === 1 ? "Bedroom" : "Bedrooms", value: String(property.bedrooms) },
     property.bathrooms !== null && { label: property.bathrooms === 1 ? "Bathroom" : "Bathrooms", value: String(property.bathrooms) },
-    property.buildingSizeM2 !== null && { label: "Building", value: formatArea(property.buildingSizeM2)! },
-    property.landSizeM2 !== null && { label: "Land", value: formatArea(property.landSizeM2)! },
+    formatBuilding(property) && { label: "Building", value: formatBuilding(property)! },
+    property.landSizeM2 !== null && { label: "Land", value: formatLand(property)! },
+    property.plannedUnits && { label: "Planned units", value: String(property.plannedUnits) },
     property.yearBuilt !== null && { label: "Built", value: String(property.yearBuilt) },
     property.furnishing !== null && { label: "Furnishing", value: FURNISHING_LABEL[property.furnishing] },
   ].filter(Boolean) as { label: string; value: string }[];
@@ -131,15 +131,15 @@ async function PropertyDetail({ params }: Pick<PageProps<"/properties/[slug]">, 
   const featurePhoto: PropertyImage | undefined = property.images[3] ?? property.images.at(-1);
 
   const nav = [
-    !isRent && ["#ownership", "Ownership"],
-    !isRent && ["#legal", "Legal checklist"],
-    ["#about", "The property"],
+    !isRent && property.ownership && ["#ownership", "Ownership"],
+    !isRent && property.legalDocs.length > 0 && ["#legal", "Legal checklist"],
+    ["#about", "The villa"],
     ["#location", "Location"],
-    ["#costs", "Costs"],
+    property.extraCosts.length > 0 && ["#costs", "Costs"],
     isRent && ["#rent", "Renting"],
     !isRent && property.rentalNightlyIdr !== null && property.rentalOccupancyPct !== null && ["#rental-potential", "Rental potential"],
     faqs.length > 0 && ["#faq", "Questions"],
-    ["#inquire", sold ? "Ask about similar" : "Ask or book a viewing"],
+    ["#inquire", sold ? "Ask about similar" : "Request details or a site visit"],
   ]
     .filter(Boolean)
     .map((item) => {
@@ -174,7 +174,7 @@ async function PropertyDetail({ params }: Pick<PageProps<"/properties/[slug]">, 
     <p className="text-price text-muted-foreground">Sold</p>
   ) : (
     <>
-      <p className="text-label">{isRent ? "Rent" : "Asking price"}</p>
+      <p className="text-label">{isRent ? "Rent" : property.priceIdr === null ? "Price" : "Asking price"}</p>
       <Price idr={property.priceIdr} period={property.pricePeriod} size="large" className="mt-2" />
       {property.isNegotiable && (
         <p className="mt-3 inline-flex items-center gap-2 text-sm text-success">
@@ -188,7 +188,7 @@ async function PropertyDetail({ params }: Pick<PageProps<"/properties/[slug]">, 
   const ctas = (
     <div className="grid gap-2">
       <Button asChild size="xl" className="rounded-full">
-        <ViewingCta propertyTitle={sold ? undefined : property.title}>{sold ? "Ask about similar villas" : "Book a viewing"}</ViewingCta>
+        <ViewingCta propertyTitle={sold ? undefined : property.title}>{sold ? "Ask about similar villas" : "Arrange a site visit"}</ViewingCta>
       </Button>
       <Button asChild size="xl" variant="outline" className="rounded-full">
         <a href={wa} target="_blank" rel="noopener noreferrer">
@@ -217,7 +217,7 @@ async function PropertyDetail({ params }: Pick<PageProps<"/properties/[slug]">, 
           href="/properties"
           className="inline-flex min-h-11 items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-foreground"
         >
-          <ArrowLeftIcon className="size-4" strokeWidth={1.5} aria-hidden="true" /> All properties
+          <ArrowLeftIcon className="size-4" strokeWidth={1.5} aria-hidden="true" /> All villa types
         </Link>
         <div className="mt-6 flex flex-col gap-5 md:mt-8 lg:flex-row lg:items-end lg:justify-between lg:gap-16">
           <SplitHeading as="h1" trigger="load" className="max-w-5xl text-h1 text-balance">
@@ -265,9 +265,7 @@ async function PropertyDetail({ params }: Pick<PageProps<"/properties/[slug]">, 
             <div className="mt-10 rounded-xl bg-card p-6 lg:hidden">
               {priceBlock}
               <div className="mt-6">{ctas}</div>
-              <p className="mt-4 text-sm text-muted-foreground">
-                {settings.responsePromise}, {settings.serviceHours}
-              </p>
+              {hours && <p className="mt-4 text-sm text-muted-foreground">{hours}</p>}
             </div>
 
             {sold && (
@@ -289,10 +287,10 @@ async function PropertyDetail({ params }: Pick<PageProps<"/properties/[slug]">, 
           </header>
 
           <div className="mt-16 md:mt-24">
-            <OwnershipBlock property={property} />
-            <LegalBlock property={property} />
+            {property.ownership && <OwnershipBlock property={property} />}
+            {property.legalDocs.length > 0 && <LegalBlock property={property} />}
 
-            <AnswerBlock id="about" title="The property" question="What is it really like?">
+            <AnswerBlock id="about" title="The villa" question="What is it like to live here?">
               <div className="space-y-5 text-body text-pretty text-muted-foreground">
                 {paragraphs.map((para, i) => (
                   <p key={i} className={cn("max-w-[64ch]", i === 0 && "text-lead text-foreground")}>
@@ -334,7 +332,7 @@ async function PropertyDetail({ params }: Pick<PageProps<"/properties/[slug]">, 
             </AnswerBlock>
 
             <LocationBlock property={property} area={area} />
-            <CostsBlock property={property} />
+            {property.extraCosts.length > 0 && <CostsBlock property={property} />}
             <RentInfoBlock property={property} />
             <RentalPotentialBlock property={property} />
 
@@ -351,9 +349,7 @@ async function PropertyDetail({ params }: Pick<PageProps<"/properties/[slug]">, 
             <div className="rounded-xl bg-card p-7 shadow-soft">
               {priceBlock}
               <div className="mt-7">{ctas}</div>
-              <p className="mt-4 text-center text-sm text-muted-foreground">
-                {settings.responsePromise}, {settings.serviceHours}
-              </p>
+              {hours && <p className="mt-4 text-center text-sm text-muted-foreground">{hours}</p>}
               {!isRent && property.ownership && (
                 <dl className="mt-6 divide-y divide-border border-t border-border text-sm">
                   <div className="flex items-center justify-between gap-4 py-3">
@@ -394,21 +390,16 @@ async function PropertyDetail({ params }: Pick<PageProps<"/properties/[slug]">, 
         <div className="container-page relative z-10 grid gap-12 lg:grid-cols-12 lg:gap-16">
           <div className="lg:col-span-4">
             <SplitHeading as="h2" className="text-h2 text-balance">
-              {sold ? "Looking for something similar?" : "Ask a question or book a viewing"}
+              {sold ? "Looking for something similar?" : "Arrange a private site visit"}
             </SplitHeading>
             <p className="mt-6 max-w-md text-lead text-pretty text-background/70">
-              On site in North Bali or by video call from wherever you are. No account needed.
+              Visit Lovina Sky to experience the setting, explore available plots, understand view orientation and discuss the villa type that best
+              suits your requirements.
             </p>
-            <dl className="mt-10 divide-y divide-background/15 border-y border-background/15 text-sm">
-              <div className="flex justify-between gap-4 py-4">
-                <dt className="text-background/60">Reply time</dt>
-                <dd className="text-right">{settings.responsePromise}</dd>
-              </div>
-              <div className="flex justify-between gap-4 py-4">
-                <dt className="text-background/60">Hours</dt>
-                <dd className="text-right">{settings.serviceHours}</dd>
-              </div>
-            </dl>
+            <p className="mt-4 max-w-md text-sm text-pretty text-background/60">
+              Our sales team can send the master plan, floor plans, price list, specifications, payment schedule, legal documents and managed-rental
+              illustration.
+            </p>
             <Button asChild size="xl" variant="outline-light" className="mt-8 rounded-full">
               <a href={wa} target="_blank" rel="noopener noreferrer">
                 <WhatsAppIcon className="size-4" /> Message us on WhatsApp
@@ -416,14 +407,7 @@ async function PropertyDetail({ params }: Pick<PageProps<"/properties/[slug]">, 
             </Button>
           </div>
           <div className="rounded-xl bg-background p-6 text-foreground md:p-10 lg:col-span-8">
-            <InquiryForm
-              propertyId={property.id}
-              propertyTitle={property.title}
-              source="property_page"
-              chips={QUICK_CHIPS(property)}
-              responsePromise={settings.responsePromise}
-              whatsappNumber={settings.whatsapp}
-            />
+            <InquiryForm propertyTitle={property.title} chips={QUICK_CHIPS(property)} whatsappNumber={settings.whatsapp} />
           </div>
         </div>
       </section>
@@ -433,10 +417,10 @@ async function PropertyDetail({ params }: Pick<PageProps<"/properties/[slug]">, 
           <div className="container-page">
             <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
               <SplitHeading as="h2" className="text-h2 text-balance">
-                Similar properties
+                Other villa types at Lovina Sky
               </SplitHeading>
               <Link href="/properties" className="link-draw inline-flex min-h-11 items-center gap-2 self-start text-sm md:self-auto">
-                All properties <ArrowRightIcon className="size-4" strokeWidth={1.5} aria-hidden="true" />
+                All villa types <ArrowRightIcon className="size-4" strokeWidth={1.5} aria-hidden="true" />
               </Link>
             </div>
             <ul className="mt-12 grid gap-x-8 gap-y-14 md:mt-16 md:grid-cols-12">
@@ -474,7 +458,7 @@ async function PropertyDetail({ params }: Pick<PageProps<"/properties/[slug]">, 
           )}
         </div>
         <Button asChild size="xl" className="h-11 rounded-full px-5">
-          <ViewingCta propertyTitle={sold ? undefined : property.title}>{sold ? "Ask us" : "Book a viewing"}</ViewingCta>
+          <ViewingCta propertyTitle={sold ? undefined : property.title}>{sold ? "Ask us" : "Site visit"}</ViewingCta>
         </Button>
         <Button asChild size="icon-lg" variant="outline" className="size-11 rounded-full" aria-label="WhatsApp">
           <a href={wa} target="_blank" rel="noopener noreferrer">
