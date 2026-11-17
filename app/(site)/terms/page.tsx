@@ -30,7 +30,7 @@ Listings may be sold, rented or withdrawn at any time. We update the site as qui
 
 ## Contact
 
-Questions about these terms: ${s.email}.`;
+Questions about these terms: WhatsApp +${s.whatsapp}.`;
 
   return <LegalPage title="Terms of use" updated="12 October 2026" text={text} />;
 }
