@@ -9,6 +9,8 @@ import { getAreas, getFeaturedProperties, getSettings } from "@/lib/data";
 import { formatBuilding, formatLand } from "@/lib/labels";
 import { CLUSTER_CHARACTER, EXPLORE_BALI, image, NEARBY } from "@/lib/seed";
 import { whatsappLink } from "@/lib/whatsapp";
+import { JsonLd } from "@/components/site/json-ld";
+import { estateJsonLd } from "@/lib/structured-data";
 
 // Copy below follows the LOVINA SKY Villas & Residence brochure, page by page.
 const STATEMENT =
@@ -35,6 +37,7 @@ export default async function HomePage() {
 
   return (
     <>
+      <JsonLd data={estateJsonLd(clusters)} />
       {/* Hero: cover (p. 1) */}
       <section className="relative isolate flex min-h-[100svh] flex-col overflow-clip bg-surface-dark text-background">
         <HeroMedia src={settings.hero.imageUrl} alt="The landscaped main entrance of Lovina Sky at sunset" />

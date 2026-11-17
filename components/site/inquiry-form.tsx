@@ -5,6 +5,7 @@ import { ArrowUpRightIcon, CheckIcon } from "lucide-react";
 import { INTENT_LABEL } from "@/lib/labels";
 import type { InquiryIntent } from "@/lib/types";
 import { buildInquiryMessage, formatPhone, whatsappLink } from "@/lib/whatsapp";
+import { currentCampaign, track } from "@/lib/analytics";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -81,17 +82,20 @@ export function InquiryForm({
     setNameError(null);
     const typed = field("message");
     const fromPreset = preset !== "" && typed === preset.trim();
+    const villa = propertyTitle ?? field("villa");
     const text = buildInquiryMessage({
       intent,
       name,
       country: field("country"),
-      villa: propertyTitle ?? field("villa"),
+      villa,
       preferredDate: field("preferredDate"),
       message: fromPreset ? "" : typed,
       request: fromPreset ? typed : undefined,
+      ref: currentCampaign(),
       pageUrl: propertyTitle ? window.location.href.split("#")[0] : undefined,
     });
     const href = whatsappLink(whatsappNumber, text);
+    track("generate_lead", { lead_type: intent, villa_type: villa ? villa.split(",")[0] : undefined, page: window.location.pathname });
     // Opened from the submit gesture, so popup blockers allow it; fall back to this tab if not.
     const opened = window.open(href, "_blank", "noopener,noreferrer");
     if (!opened) window.location.href = href;

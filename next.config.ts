@@ -2,7 +2,27 @@ import type { NextConfig } from "next";
 
 const supabaseHost = process.env.NEXT_PUBLIC_SUPABASE_URL ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).hostname : null;
 
+// Baseline security headers for every response.
+const SECURITY_HEADERS = [
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "X-Frame-Options", value: "SAMEORIGIN" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
+  { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
+];
+
+// Brochure photos and icons keep fixed file names, so cache for a week and refresh in the background.
+const STATIC_ASSET_CACHE = [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=86400" }];
+
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
+  async headers() {
+    return [
+      { source: "/:path*", headers: SECURITY_HEADERS },
+      { source: "/images/:path*", headers: STATIC_ASSET_CACHE },
+      { source: "/icons/:path*", headers: STATIC_ASSET_CACHE },
+    ];
+  },
   experimental: {
     agentFeedback: true,
     agentUpgrade: "security",
@@ -11,8 +31,6 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   images: {
     remotePatterns: [
-      // Placeholder photography (lib/seed.ts); remove once real photos live in Supabase Storage.
-      { protocol: "https", hostname: "images.unsplash.com", pathname: "/photo-*" },
       ...(supabaseHost
         ? [{ protocol: "https" as const, hostname: supabaseHost, pathname: "/storage/v1/object/public/**" }]
         : []),

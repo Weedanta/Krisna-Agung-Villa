@@ -1,8 +1,8 @@
-# Villa Krisna Agung — website
+# Lovina Sky Villas & Residence — website
 
-Company-profile and listings site for villas and land in North Bali, built from [docs/PRD.md](docs/PRD.md).
-Every listing answers the buyer's real questions on the page — ownership, legal documents, drive times,
-total costs, rental terms — and turns confident visitors into inquiries or viewing requests.
+Marketing site for Lovina Sky, a planned 2.51-hectare villa estate in Lovina, North Bali, developed by
+PT Krisna Agung. Content and photography follow the November 2026 brochure (`public/images/lovina-sky`).
+Every inquiry is handed off to WhatsApp (+62 812-2662-1965) with a pre-filled message.
 
 **Stack:** Next.js 16 (App Router, Cache Components) · Supabase (Postgres, Auth, Storage) · Tailwind CSS v4 · shadcn/ui
 
@@ -22,6 +22,25 @@ and `/admin` opens in **demo mode** (read-only, development only).
 | `npm test` | Unit tests (currency, catalog filters, completeness score, inquiry validation, admin schemas…) |
 | `npm run lint` | ESLint |
 | `npm run build` | Production build |
+
+## Marketing, SEO and sharing
+
+| What | Where |
+|---|---|
+| Favicon, app icons, web manifest | `app/favicon.ico`, `app/icon.svg`, `app/apple-icon.png`, `public/icons/*`, `app/manifest.ts` |
+| Share image (WhatsApp, Facebook, X, LinkedIn) | `app/opengraph-image.jpg` (1200×630); villa pages share their cover photo |
+| Titles, descriptions, canonical URLs | `lib/seo.ts` (`pageMetadata`), root defaults in `app/layout.tsx` |
+| Structured data (Google rich results) | `lib/structured-data.ts`: developer, sales office, website, estate, villa pages, breadcrumbs |
+| Sitemap and robots | `app/sitemap.ts` (with image entries), `app/robots.ts` |
+| Analytics (optional) | `components/site/analytics.tsx`: GA4 and Meta Pixel load only when their IDs are set |
+
+Before launch, set `NEXT_PUBLIC_SITE_URL` to the live domain. Optionally set `GOOGLE_SITE_VERIFICATION`,
+`NEXT_PUBLIC_GA_ID` and `NEXT_PUBLIC_META_PIXEL_ID` (see `.env.example`).
+
+Tracked events: `whatsapp_click` (Meta: Contact) on any WhatsApp link, and `generate_lead` (Meta: Lead)
+when the inquiry form opens WhatsApp. Add UTM tags to ad and QR-code links, e.g.
+`https://lovinasky.com/?utm_source=instagram&utm_medium=paid&utm_campaign=ravisha-launch`; the campaign is
+remembered for the visit and added to the WhatsApp message as `Ref: instagram / paid / ravisha-launch`.
 
 ## Connect Supabase
 

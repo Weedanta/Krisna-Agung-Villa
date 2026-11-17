@@ -28,6 +28,8 @@ export type WhatsAppInquiry = {
   pageUrl?: string;
   /** Replaces the generic opening line, e.g. a quick request the visitor picked. */
   request?: string;
+  /** Marketing campaign the visitor arrived from (UTM), so sales can see which ads work. */
+  ref?: string;
 };
 
 const INTENT_LINE: Record<WhatsAppInquiry["intent"], string> = {
@@ -51,6 +53,7 @@ export function buildInquiryMessage(q: WhatsAppInquiry): string {
     ["Villa type", q.villa],
     ["Preferred visit date", q.intent === "viewing" && q.preferredDate ? formatVisitDate(q.preferredDate) : undefined],
     ["Page", q.pageUrl],
+    ["Ref", q.ref],
   ]
     .filter(([, v]) => v && v.trim())
     .map(([k, v]) => `${k}: ${v!.trim()}`);

@@ -4,6 +4,7 @@ import { whatsappLink } from "@/lib/whatsapp";
 import { Header } from "./header";
 import { Footer } from "./footer";
 import { WhatsAppFloat } from "./whatsapp-float";
+import { Analytics } from "./analytics";
 
 export async function SiteChrome({ overlay = false, children }: { overlay?: boolean; children: ReactNode }) {
   const settings = await getSettings();
@@ -22,6 +23,7 @@ export async function SiteChrome({ overlay = false, children }: { overlay?: bool
       </main>
       <Footer settings={settings} />
       <WhatsAppFloat href={wa} />
+      <Analytics gaId={process.env.NEXT_PUBLIC_GA_ID} pixelId={process.env.NEXT_PUBLIC_META_PIXEL_ID} />
     </>
   );
 }

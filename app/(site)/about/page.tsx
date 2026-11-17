@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRightIcon } from "lucide-react";
@@ -7,11 +8,12 @@ import { Reveal, ScaleImage, ScrubText, SplitHeading } from "@/components/motion
 import { getSettings } from "@/lib/data";
 import { image } from "@/lib/seed";
 
-export const metadata: Metadata = {
-  title: "About the Developer",
-  description: "Lovina Sky Villas & Residence is developed by PT Krisna Agung, a property developer based in Singaraja, Bali, since 2009.",
-  alternates: { canonical: "/about" },
-};
+export const metadata: Metadata = pageMetadata({
+  title: "About the Developer, PT Krisna Agung",
+  description:
+    "Lovina Sky Villas & Residence is developed by PT Krisna Agung, a property developer based in Singaraja, Bali, building since 2009 and guided by Tri Hita Karana.",
+  path: "/about",
+});
 
 export default async function AboutPage() {
   const settings = await getSettings();

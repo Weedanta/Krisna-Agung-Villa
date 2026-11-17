@@ -64,6 +64,12 @@ describe("buildInquiryMessage", () => {
     );
   });
 
+  it("adds the campaign reference after the details", () => {
+    expect(buildInquiryMessage({ intent: "general", name: "Budi", ref: "instagram / paid / ravisha-launch" })).toBe(
+      "Hi Lovina Sky,\n\nI have a question about Lovina Sky.\n\nName: Budi\nRef: instagram / paid / ravisha-launch",
+    );
+  });
+
   it("leaves out empty fields, and the visit date unless a visit is requested", () => {
     expect(buildInquiryMessage({ intent: "negotiate", name: "Budi", country: "", preferredDate: "2026-12-04", message: "  " })).toBe(
       "Hi Lovina Sky,\n\nI'd like to receive the price list and payment schedule.\n\nName: Budi",
