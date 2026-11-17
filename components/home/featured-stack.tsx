@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ArrowUpRightIcon } from "lucide-react";
 import { StackCards } from "@/components/motion/stack-cards";
 import { Price } from "@/components/site/currency";
-import { formatArea, LISTING_LABEL, ownershipBadge } from "@/lib/labels";
+import { formatBuilding, formatLand, LISTING_LABEL, ownershipBadge } from "@/lib/labels";
 import type { Area, Property } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -21,11 +21,15 @@ export function FeaturedStack({ properties, areas }: { properties: Property[]; a
 function FeaturedCard({ property: p, area, flip, priority }: { property: Property; area?: Area; flip: boolean; priority: boolean }) {
   const cover = p.images[0];
   const ownership = p.listingType === "sale" ? ownershipBadge(p) : null;
-  const facts = [
-    p.bedrooms !== null && { label: "Bedrooms", value: String(p.bedrooms) },
-    p.bathrooms !== null && { label: "Bathrooms", value: String(p.bathrooms) },
-    p.landSizeM2 !== null && { label: "Land", value: formatArea(p.landSizeM2)! },
-  ].filter(Boolean) as { label: string; value: string }[];
+  const building = formatBuilding(p);
+  const facts = (
+    [
+      p.bedrooms !== null && { label: "Bedrooms", value: String(p.bedrooms) },
+      building && { label: "Building", value: building },
+      p.landSizeM2 !== null && { label: "Land", value: formatLand(p)! },
+      p.plannedUnits && { label: "Planned units", value: String(p.plannedUnits) },
+    ].filter(Boolean) as { label: string; value: string }[]
+  ).slice(0, 3);
 
   return (
     <article className="group relative grid overflow-hidden rounded-2xl bg-card shadow-soft has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-ring md:h-[min(38rem,calc(100svh-8rem))] md:grid-cols-12">

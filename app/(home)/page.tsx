@@ -1,75 +1,51 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRightIcon, ArrowUpRightIcon } from "lucide-react";
+import { ArrowRightIcon, ArrowUpRightIcon, CheckIcon, MapPinIcon } from "lucide-react";
 import { InlineImage, Reveal, ScaleImage, ScrubText, SplitHeading } from "@/components/motion";
-import { QuickSearch } from "@/components/site/quick-search";
-import { FaqAccordion } from "@/components/site/faq-accordion";
 import { HeroMedia } from "@/components/home/hero-media";
 import { FeaturedStack } from "@/components/home/featured-stack";
-import { AreaAccordion, type AreaSlice } from "@/components/home/area-accordion";
-import { TestimonialCarousel } from "@/components/home/testimonial-carousel";
-import { getAreas, getFeaturedProperties, getGlobalFaqs, getPublicProperties, getSettings, getTestimonials } from "@/lib/data";
-import { photo, PHOTOS } from "@/lib/seed";
+import { NearbyList, nearbyFootnote } from "@/components/site/answer-blocks";
+import { getAreas, getFeaturedProperties, getSettings } from "@/lib/data";
+import { formatBuilding, formatLand } from "@/lib/labels";
+import { CLUSTER_CHARACTER, EXPLORE_BALI, image, NEARBY } from "@/lib/seed";
 import { whatsappLink } from "@/lib/whatsapp";
 
+// Copy below follows the LOVINA SKY Villas & Residence brochure, page by page.
 const STATEMENT =
-  "We sell villas and land in North Bali, and we tell you the difficult parts first. Every listing says who can own it and for how long, which documents exist, how many minutes it is to the beach and the airport, and what you will pay on top of the price.";
+  "Built on a panoramic 2.5-hectare land in Lovina, Buleleng, Lovina Sky boasts a serenity that allows residents to enjoy life in both comfort and luxury, close to North Bali's natural environment and its sunrise-to-sunset sky views.";
 
-const BUYING = [
-  {
-    title: "A call first",
-    text: "Twenty minutes on budget, how you will use the villa and which ownership route suits that. You leave with a shortlist and a cost estimate.",
-  },
-  {
-    title: "Viewings, on site or by video",
-    text: "We walk the property with you in North Bali, or on a live video call in your time zone, and show you the road, the neighbours and the papers.",
-  },
-  {
-    title: "Checks before any deposit",
-    text: "Your notary checks the certificate at the land office, the zoning and the building permit. Nothing is paid until that is done.",
-  },
-  {
-    title: "Signing and handover",
-    text: "Deeds are signed before the notary, in person or by power of attorney from abroad. Then keys, utilities and staff are handed over.",
-  },
+const ESTATE_POINTS = [
+  "Distinctive main entrance with controlled single-gate access.",
+  "24-hour security and estate management.",
+  "Integrated vehicle routes, pedestrian paths and green landscaping.",
+  "Residential, holiday and commercial areas.",
+];
+
+const QUALITY_POINTS = [
+  "Construction in accordance with approved working drawings",
+  "Modern tropical palette of stone, timber, glass and natural colours",
+  "Fittings and equipment matched to the selected villa specification",
+  "Water, drainage, electrical, pool and wastewater systems based on the technical design",
 ];
 
 export default async function HomePage() {
-  const [settings, featured, areas, faqs, all, testimonials] = await Promise.all([
-    getSettings(),
-    getFeaturedProperties(4),
-    getAreas(),
-    getGlobalFaqs(),
-    getPublicProperties(),
-    getTestimonials(),
-  ]);
-
-  const published = all.filter((p) => p.status === "published");
-  const homeFaqs = faqs.filter((f) => f.showOnHome).slice(0, 5);
+  const [settings, clusters, areas] = await Promise.all([getSettings(), getFeaturedProperties(5), getAreas()]);
   const headline = `${settings.hero.headline} ${settings.hero.emphasis}`.trim();
-  const askWa = whatsappLink(settings.whatsapp, "Hi, I have a question about buying or renting in North Bali.");
-  const slices: AreaSlice[] = areas.map((a) => ({
-    slug: a.slug,
-    name: a.name,
-    description: a.description,
-    coverUrl: a.coverUrl,
-    toBeachMinutes: a.toBeachMinutes,
-    toAirportMinutes: a.toAirportMinutes,
-    listings: published.filter((p) => p.areaId === a.slug).length,
-  }));
+  const askWa = whatsappLink(settings.whatsapp, "Hi Lovina Sky, I'd like to receive the master plan and price list.");
 
   return (
     <>
-      {/* Hero (Q1): cinematic centre, quick search on the bottom edge */}
+      {/* Hero: cover (p. 1) */}
       <section className="relative isolate flex min-h-[100svh] flex-col overflow-clip bg-surface-dark text-background">
-        <HeroMedia src={settings.hero.imageUrl} alt="Private pool and garden at golden hour in North Bali" />
+        <HeroMedia src={settings.hero.imageUrl} alt="The landscaped main entrance of Lovina Sky at sunset" />
         <div
           aria-hidden="true"
           className="absolute inset-0 -z-10 bg-[radial-gradient(85%_70%_at_50%_45%,rgb(22_20_18/0.62)_0%,rgb(22_20_18/0.38)_60%,rgb(22_20_18/0.2)_100%),radial-gradient(120%_55%_at_50%_100%,rgb(22_20_18/0.75)_0%,transparent_70%)]"
         />
 
         <div className="container-page flex flex-1 flex-col items-center justify-center pt-36 pb-14 text-center md:pt-40">
-          <SplitHeading as="h1" trigger="load" className="mx-auto w-full max-w-6xl text-display text-balance">
+          <p className="animate-rise text-sm tracking-[0.28em] text-background/80 uppercase">Lovina Sky · Villas &amp; Residence</p>
+          <SplitHeading as="h1" trigger="load" className="mx-auto mt-6 w-full max-w-6xl text-display text-balance">
             {headline}
           </SplitHeading>
           <Reveal delay={0.45} y={20} className="mx-auto mt-7 flex max-w-2xl flex-col items-center">
@@ -79,198 +55,392 @@ export default async function HomePage() {
                 href="/properties"
                 className="group inline-flex h-14 items-center justify-center gap-2 rounded-full bg-background px-8 text-base font-medium text-foreground transition-colors hover:bg-card"
               >
-                Browse properties
+                Explore the villas
                 <ArrowRightIcon className="size-4 transition-transform duration-500 ease-(--ease-expo) group-hover:translate-x-1" />
               </Link>
               <Link
                 href="/contact?intent=viewing"
                 className="inline-flex h-14 items-center justify-center rounded-full border border-background/45 px-8 text-base font-medium text-background transition-colors hover:bg-background/10"
               >
-                Book a viewing
+                Arrange a site visit
               </Link>
             </div>
-            <p className="mt-6 text-sm text-background/70">
-              {settings.responsePromise}, {settings.serviceHours}
+            <p className="mt-6 inline-flex items-center gap-2 text-sm text-background/70">
+              <MapPinIcon className="size-4" strokeWidth={1.5} aria-hidden="true" />
+              Singaraja–Seririt Main Road, Lovina, Buleleng, Bali
             </p>
-          </Reveal>
-        </div>
-
-        <div className="container-page pb-5 md:pb-8">
-          <Reveal delay={0.7} y={24} className="mx-auto max-w-5xl">
-            <QuickSearch areas={areas} />
           </Reveal>
         </div>
       </section>
 
-      {/* How we work (Q4, Q12, Q13): one statement, then the facts behind it */}
+      {/* Everyone deserves the opportunity (p. 2) */}
       <section className="section-y">
         <div className="container-page grid gap-y-16 lg:grid-cols-12">
-          <ScrubText text={STATEMENT} className="text-h2 text-pretty lg:col-span-10 lg:col-start-2" />
+          <div className="lg:col-span-10 lg:col-start-2">
+            <p className="text-label">Everyone deserves the opportunity of a dreamed villa and residence</p>
+            <ScrubText text={STATEMENT} className="mt-6 text-h2 text-pretty" />
+          </div>
 
-          <div className="grid gap-x-10 gap-y-12 border-t border-border pt-10 sm:grid-cols-[1.3fr_1fr] lg:col-span-8 lg:col-start-5">
-            <Reveal>
-              <p className="text-display tabular-nums">{settings.foundedYear}</p>
-              <p className="mt-4 max-w-md text-body text-muted-foreground">
-                The year we started. Since then we have helped buyers from Europe, Australia and across Indonesia find homes here. We live
-                here, we know the notaries, and we would rather lose a sale than see you buy the wrong property.
+          <Reveal as="dl" stagger={0.1} className="grid gap-x-10 gap-y-10 border-t border-border pt-10 sm:grid-cols-3 lg:col-span-10 lg:col-start-2">
+            <div className="flex flex-col-reverse gap-3">
+              <dt className="text-body text-muted-foreground">A planned estate in Lovina, Buleleng</dt>
+              <dd className="text-display tabular-nums">2.51 ha</dd>
+            </div>
+            <div className="flex flex-col-reverse gap-3">
+              <dt className="text-body text-muted-foreground">Villa clusters, from compact holiday villas to customisable residences</dt>
+              <dd className="text-display tabular-nums">{clusters.length}</dd>
+            </div>
+            <div className="flex flex-col-reverse gap-3">
+              <dt className="text-body text-muted-foreground">Security and estate management behind a single gate</dt>
+              <dd className="text-display tabular-nums">24 h</dd>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* Our philosophy (p. 4) */}
+      <section className="pb-20 lg:pb-32">
+        <div className="container-page grid gap-12 lg:grid-cols-12 lg:items-center lg:gap-8">
+          <div className="lg:col-span-6">
+            <ScaleImage className="aspect-[4/3] rounded-xl">
+              <Image
+                src={image("arunaRiceFields")}
+                alt="Modern tropical villa with a private pool among the rice fields"
+                fill
+                sizes="(min-width: 1024px) 50vw, 100vw"
+                className="object-cover"
+              />
+            </ScaleImage>
+          </div>
+          <div className="lg:col-span-5 lg:col-start-8">
+            <p className="text-label">Our philosophy</p>
+            <SplitHeading className="mt-4 text-h1 text-balance">Living in harmony and building lasting value</SplitHeading>
+            <Reveal className="mt-8">
+              <p className="text-lead text-pretty">
+                We believe an exceptional property should provide comfort for everyday living, experiences worth enjoying, and value that can be
+                carefully sustained over time.
               </p>
-              <Link href="/about" className="mt-5 inline-flex items-center gap-2 text-sm font-medium link-draw">
-                Who we are <ArrowUpRightIcon className="size-4" />
-              </Link>
-            </Reveal>
-            <Reveal delay={0.12} className="sm:self-end">
-              <p className="text-h3">{settings.responsePromise}</p>
-              <p className="mt-3 text-body text-muted-foreground">
-                {settings.serviceHours}. Ask about a listing, a document or a time for a viewing.
+              <p className="mt-5 text-body text-pretty text-muted-foreground">
+                Lovina Sky combines climate-responsive tropical design, considered landscaping, estate amenities, and structured management. Owners
+                may live, holiday, or participate in managed rental opportunities, subject to unit designation and the applicable agreement.
               </p>
-              <a
-                href={askWa}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-5 inline-flex items-center gap-2 text-sm font-medium link-draw"
-              >
-                Message us on WhatsApp <ArrowUpRightIcon className="size-4" />
-              </a>
             </Reveal>
           </div>
         </div>
       </section>
 
-      {/* Featured (Q1, Q2): stacked editorial cards */}
-      {featured.length > 0 && (
-        <section className="pb-20 lg:pb-32">
+      {/* Master plan (p. 8) and entrance (p. 9) */}
+      <section id="estate" className="grain scroll-mt-24 section-y bg-surface-dark text-background">
+        <div className="relative z-[2] container-page">
+          <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
+            <div className="lg:col-span-7">
+              <p className="text-label text-background/60">Master plan</p>
+              <SplitHeading className="mt-4 text-h1 text-balance">A planned 2.51-hectare estate</SplitHeading>
+            </div>
+            <Reveal className="lg:col-span-4 lg:col-start-9 lg:pb-2">
+              <p className="text-body text-pretty text-background/75">
+                Discover a quieter side of Bali, and a beautiful place to call your own. Residential privacy with the convenience of an integrated
+                community.
+              </p>
+            </Reveal>
+          </div>
+
+          <ScaleImage className="mt-12 aspect-[4/3] rounded-xl md:mt-16 md:aspect-[1752/897]">
+            <Image
+              src={image("masterPlan")}
+              alt="Lovina Sky master plan between the North Bali Sea and the rice fields, with the residence, sunrise and sunset villa areas"
+              fill
+              sizes="100vw"
+              className="object-cover"
+            />
+          </ScaleImage>
+
+          <Reveal as="ul" stagger={0.08} className="mt-12 grid gap-x-8 border-t border-background/15 sm:grid-cols-2 lg:grid-cols-4">
+            {ESTATE_POINTS.map((point) => (
+              <li key={point} className="flex gap-3 border-b border-background/15 py-5 text-background/85 lg:border-b-0">
+                <CheckIcon className="mt-1 size-4 shrink-0 text-background/60" strokeWidth={2} aria-hidden="true" />
+                {point}
+              </li>
+            ))}
+          </Reveal>
+
+          <div className="mt-20 grid gap-12 md:mt-28 lg:grid-cols-12 lg:items-center lg:gap-8">
+            <div className="lg:col-span-7">
+              <ScaleImage className="aspect-[2/1] rounded-xl">
+                <Image
+                  src={image("entranceGate")}
+                  alt="Spacious landscaped entrance with the Lovina Sky sign and the one-gate security post"
+                  fill
+                  sizes="(min-width: 1024px) 58vw, 100vw"
+                  className="object-cover"
+                />
+              </ScaleImage>
+            </div>
+            <Reveal className="lg:col-span-4 lg:col-start-9">
+              <p className="text-label text-background/60">Entrance</p>
+              <h3 className="mt-4 text-h2 text-balance">Your private tropical retreat</h3>
+              <p className="mt-6 text-body text-pretty text-background/75">
+                A spacious, landscaped entrance and 24-hour one-gate security offer greater privacy, comfort and peace of mind. Enjoy your villa as a
+                holiday home, with professional rental management offering the potential for passive income and long-term capital growth.
+              </p>
+              <p className="mt-6 text-lead text-pretty">Live beautifully. Holiday freely. Invest in your future.</p>
+            </Reveal>
+          </div>
+        </div>
+      </section>
+
+      {/* The Cluster Collection (p. 13) */}
+      {clusters.length > 0 && (
+        <section className="section-y">
           <div className="container-page">
             <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
-              <SplitHeading className="text-h1 text-balance lg:col-span-8">Villas we would happily show you this week</SplitHeading>
+              <div className="lg:col-span-8">
+                <p className="text-label">The Cluster Collection</p>
+                <SplitHeading className="mt-4 text-h1 text-balance">Homes for different space, outlook and ownership preferences</SplitHeading>
+              </div>
               <Reveal className="lg:col-span-4 lg:pb-2">
-                <p className="text-body text-muted-foreground">
-                  Each one has its documents, drive times and a cost estimate on its own page.
-                </p>
-                <Link href="/properties" className="mt-4 inline-flex items-center gap-2 text-sm font-medium link-draw">
-                  All {published.length} properties <ArrowRightIcon className="size-4" />
+                <Link href="/properties" className="inline-flex items-center gap-2 text-sm font-medium link-draw">
+                  All {clusters.length} villa types <ArrowRightIcon className="size-4" />
                 </Link>
               </Reveal>
             </div>
+
             <div className="mt-12 md:mt-16">
-              <FeaturedStack properties={featured} areas={areas} />
+              <FeaturedStack properties={clusters} areas={areas} />
             </div>
+
+            <Reveal className="mt-16 overflow-x-auto md:mt-24">
+              <table className="w-full min-w-[40rem] border-y border-border text-left text-[0.9375rem]">
+                <caption className="sr-only">Lovina Sky villa clusters</caption>
+                <thead>
+                  <tr className="border-b border-border text-label">
+                    <th scope="col" className="py-4 pr-6 font-normal">Cluster</th>
+                    <th scope="col" className="py-4 pr-6 font-normal">Character</th>
+                    <th scope="col" className="py-4 pr-6 font-normal">Land</th>
+                    <th scope="col" className="py-4 pr-6 font-normal">Building</th>
+                    <th scope="col" className="py-4 text-right font-normal">Planned units</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border">
+                  {clusters.map((c) => (
+                    <tr key={c.id}>
+                      <th scope="row" className="py-4 pr-6 font-medium">
+                        <Link href={`/properties/${c.slug}`} className="link-draw">
+                          {c.title.split(",")[0]}
+                        </Link>
+                      </th>
+                      <td className="py-4 pr-6 text-muted-foreground">{CLUSTER_CHARACTER[c.id] ?? c.summary}</td>
+                      <td className="py-4 pr-6 tabular-nums">{formatLand(c) ?? "—"}</td>
+                      <td className="py-4 pr-6 tabular-nums">{formatBuilding(c) ?? "—"}</td>
+                      <td className="py-4 text-right tabular-nums">{c.plannedUnits ?? "—"}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <p className="mt-4 text-sm text-muted-foreground">
+                Unit numbers, types and availability must be aligned with the final master plan and confirmed inventory.
+              </p>
+            </Reveal>
           </div>
         </section>
       )}
 
-      {/* Areas (Q5): horizontal accordion on basalt */}
-      <section className="grain section-y bg-surface-dark text-background">
+      {/* A prime Lovina location (pp. 5-7) */}
+      <section id="location" className="grain scroll-mt-24 section-y bg-surface-dark text-background">
         <div className="relative z-[2] container-page">
           <div className="grid gap-8 lg:grid-cols-12 lg:items-end">
-            <SplitHeading className="text-h2 text-balance lg:col-span-7">Sea in Lovina, rice fields in Seririt, cool air in Munduk</SplitHeading>
-            <Reveal className="lg:col-span-4 lg:col-start-9 lg:pb-1">
-              <p className="text-body text-background/75">
-                Each area shows the usual drive to the beach and to Ngurah Rai airport, and how many listings we have there now.
+            <div className="lg:col-span-7">
+              <p className="text-label text-background/60">Singaraja–Seririt Main Road, Buleleng, Bali</p>
+              <SplitHeading className="mt-4 text-h1 text-balance">A prime Lovina location</SplitHeading>
+            </div>
+            <Reveal className="lg:col-span-5 lg:pb-2">
+              <p className="text-body text-pretty text-background/75">
+                Lovina Sky is located on the main Singaraja–Seririt corridor, directly opposite Grilled Fish Tanjung Alam. The site provides
+                convenient access to central Lovina, Singaraja and North Bali destinations. Beach access lies across the main road.
               </p>
             </Reveal>
           </div>
-          <div className="mt-12 md:mt-16">
-            <AreaAccordion areas={slices} />
+
+          <Reveal className="mt-12 md:mt-16">
+            <div className="relative aspect-[3/2] overflow-hidden rounded-xl bg-background">
+              <Image
+                src={image("exploreBaliMap")}
+                alt="Map of Bali showing Lovina Sky in the north, with travel times to Lovina's beaches, waterfalls, Ubud, Kintamani and the airport"
+                fill
+                sizes="(min-width: 1280px) 1200px, 100vw"
+                className="object-contain"
+              />
+            </div>
+          </Reveal>
+
+          <div className="mt-16 grid gap-14 lg:grid-cols-2 lg:gap-12">
+            <Reveal>
+              <h3 className="text-h3">Destinations near Lovina Sky</h3>
+              <p className="mt-2 text-sm text-background/60">Everyday conveniences and Lovina experiences within easy reach</p>
+              <div className="mt-6">
+                <NearbyList places={NEARBY} tone="light" />
+              </div>
+              <p className="mt-4 text-sm text-background/60">{nearbyFootnote(NEARBY)}</p>
+            </Reveal>
+            <Reveal delay={0.1}>
+              <h3 className="text-h3">Exploring Bali from Lovina</h3>
+              <p className="mt-2 text-sm text-background/60">Nature, culture and island-wide journeys</p>
+              <div className="mt-6">
+                <NearbyList places={EXPLORE_BALI} tone="light" />
+              </div>
+              <p className="mt-4 text-sm text-background/60">
+                Distances and travel times depend on route, weather, final destination and traffic conditions.
+              </p>
+            </Reveal>
           </div>
         </div>
       </section>
 
-      {/* How buying works (Q3, Q10): asymmetric, no numbered steps */}
+      {/* Why North Bali (p. 24) */}
       <section className="section-y overflow-x-clip">
         <div className="container-page">
           <Reveal>
             <h2 className="max-w-6xl text-h1 text-balance">
-              Foreigners can hold a villa here
-              <InlineImage src={photo(PHOTOS.templeLake, 400)} />
-              through a lease or a company
+              Why North Bali: a calmer setting
+              <InlineImage src={image("whyNorthBali")} />
+              with a growing range of experiences
             </h2>
           </Reveal>
-
           <div className="mt-14 grid gap-12 md:mt-20 lg:grid-cols-12 lg:gap-8">
             <div className="lg:col-span-5">
-              <ScaleImage className="-mx-5 aspect-[4/5] md:-mx-10 lg:mr-0 lg:ml-[calc(-2.5rem-max(0px,(100vw-88rem)/2))] lg:aspect-auto lg:h-full lg:min-h-[36rem]">
-                <Image src={photo(PHOTOS.jungleBalcony, 1400)} alt="Veranda looking over the hills of North Bali" fill sizes="(min-width: 1024px) 45vw, 100vw" className="object-cover" />
+              <ScaleImage className="aspect-[4/5] rounded-xl">
+                <Image
+                  src={image("whyNorthBali")}
+                  alt="Lovina dolphin sunrise, Banyumala twin waterfall, Banjar hot springs and the Munduk highlands"
+                  fill
+                  sizes="(min-width: 1024px) 40vw, 100vw"
+                  className="object-cover"
+                />
               </ScaleImage>
             </div>
-
-            <div className="lg:col-span-6 lg:col-start-7">
-              <Reveal>
-                <p className="text-lead text-pretty">
-                  Freehold title (SHM) is only for Indonesian citizens. Foreign buyers take a long lease, usually 20 to 30 years with an option
-                  to extend, or buy through a PT PMA company. We tell you which route fits before you look at a single villa.
-                </p>
-              </Reveal>
-
-              <Reveal as="dl" stagger={0.08} className="mt-12 border-t border-border">
-                {BUYING.map((b) => (
-                  <div key={b.title} className="grid gap-2 border-b border-border py-6 sm:grid-cols-[13rem_1fr] sm:gap-8">
-                    <dt className="text-base font-medium">{b.title}</dt>
-                    <dd className="text-body text-muted-foreground">{b.text}</dd>
-                  </div>
-                ))}
-              </Reveal>
-
-              <Reveal className="mt-12 flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between">
-                <div>
-                  <p className="text-h2 tabular-nums">4 to 8 weeks</p>
-                  <p className="mt-2 text-sm text-muted-foreground">Usual time from the first call to the keys.</p>
-                </div>
-                <div className="flex flex-col gap-4 sm:items-end">
-                  <Link
-                    href="/how-to-buy"
-                    className="group inline-flex h-14 items-center justify-center gap-2 rounded-full bg-primary px-8 text-base font-medium text-primary-foreground transition-colors hover:bg-primary-hover"
-                  >
-                    Read the buying guide
-                    <ArrowRightIcon className="size-4 transition-transform duration-500 ease-(--ease-expo) group-hover:translate-x-1" />
-                  </Link>
-                  <Link href="/how-to-buy#costs" className="text-sm font-medium link-draw">
-                    What it costs on top of the price
-                  </Link>
-                </div>
-              </Reveal>
-            </div>
+            <Reveal className="lg:col-span-6 lg:col-start-7 lg:self-center">
+              <p className="text-lead text-pretty">
+                Lovina is known for its relaxed coastline, dolphin tours, marine activities, waterfalls, hot springs, green hills and authentic local
+                life.
+              </p>
+              <p className="mt-6 text-label">Lovina · Dolphins · Waterfalls · Hot springs</p>
+              <p className="mt-6 text-body text-pretty text-muted-foreground">
+                North Bali offers a distinct alternative for owners seeking tranquillity, daily convenience and varied experiences away from the
+                island&apos;s busier southern districts.
+              </p>
+            </Reveal>
           </div>
         </div>
       </section>
 
-      {/* Testimonials (Q12) */}
-      {testimonials.length > 0 && (
-        <section className="section-y bg-secondary">
-          <div className="container-page">
-            <SplitHeading className="max-w-3xl text-h2 text-balance">What buyers told us afterwards</SplitHeading>
-            <div className="mt-14 md:mt-20">
-              <TestimonialCarousel testimonials={testimonials} />
-            </div>
+      {/* Holiday villa management (p. 22) and ownership and rental potential (p. 23) */}
+      <section className="section-y bg-secondary">
+        <div className="container-page">
+          <div className="max-w-4xl">
+            <p className="text-label">Live · Holiday · Managed rental</p>
+            <SplitHeading className="mt-4 text-h1 text-balance">Flexibility to live, holiday or pursue rental income</SplitHeading>
           </div>
-        </section>
-      )}
+          <div className="mt-14 grid gap-12 md:mt-20 md:grid-cols-2 md:gap-8">
+            <FeatureCard
+              src={image("management")}
+              alt="Lovina Sky staff welcoming guests at a villa"
+              label="Marketing · Reservations · Guests · Reporting"
+              title="Holiday villa management"
+              lead="Enjoy your property with structured management support."
+              body="For owners selecting a management service, the proposed scope may include marketing, reservations, guest services, housekeeping, villa maintenance, pool and garden care, and periodic operating and financial reports."
+              note="Fees, revenue allocation, owner-use periods, operating standards and each party's obligations will be defined in a separate management agreement."
+            />
+            <FeatureCard
+              src={image("ownershipRental")}
+              alt="Two-storey villa with a private pool and garden"
+              label="Live · Holiday · Managed rental"
+              title="Ownership and rental potential"
+              lead="Owners may use an eligible unit as a private residence, holiday home, retreat or property offered for rent through an agreed management arrangement."
+              note="Rental potential depends on rates, occupancy, seasonality, operating costs, taxes and management performance. Any financial illustration represents a projection based on stated assumptions, not a guaranteed return."
+              className="md:mt-24"
+            />
+          </div>
+        </div>
+      </section>
 
-      {/* Top FAQs (Q14), with the response promise (Q13) */}
-      {homeFaqs.length > 0 && (
-        <section className="section-y-tight lg:pb-32">
-          <div className="container-page grid gap-12 lg:grid-cols-12">
-            <div className="lg:col-span-4">
-              <SplitHeading className="text-h2 text-balance">What buyers ask us most</SplitHeading>
-              <Reveal className="mt-6">
-                <p className="max-w-sm text-body text-muted-foreground">
-                  Not answered here? Ask us directly and a person from the team will reply.
-                </p>
-                <div className="mt-6 flex flex-col items-start gap-3">
-                  <Link href="/faq" className="inline-flex items-center gap-2 text-sm font-medium link-draw">
-                    All questions and answers <ArrowRightIcon className="size-4" />
-                  </Link>
-                  <a href={askWa} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-sm font-medium link-draw">
-                    Ask on WhatsApp <ArrowUpRightIcon className="size-4" />
-                  </a>
-                </div>
-              </Reveal>
-            </div>
-            <Reveal className="lg:col-span-7 lg:col-start-6">
-              <FaqAccordion faqs={homeFaqs} defaultOpen={homeFaqs[0]?.id} />
-            </Reveal>
-          </div>
-        </section>
-      )}
+      {/* Building quality (p. 25) and estate security (p. 26) */}
+      <section className="section-y">
+        <div className="container-page grid gap-12 md:grid-cols-2 md:gap-8">
+          <FeatureCard
+            src={image("buildingMaterials")}
+            alt="Stone, timber, glass and tile samples beside a finished villa"
+            label="Material palette and specification details"
+            title="Building quality and specifications"
+            lead="Materials selected for comfort, appearance and ease of maintenance."
+            body="Each villa type will have a technical specification schedule covering structure, roofing, walls, floors, ceilings, doors, windows, sanitary ware, kitchens, electrical and plumbing systems, pool systems, landscaping and package inclusions."
+            points={QUALITY_POINTS}
+            note="Where a stated brand or material is unavailable, an equivalent may be used subject to the quality standard defined in the agreement."
+          />
+          <FeatureCard
+            src={image("estateSecurity")}
+            alt="Security officer greeting a car at the Lovina Sky gate"
+            label="Security · Pedestrian routes · Maintenance"
+            title="Estate security and maintenance"
+            lead="A well-kept estate requires consistent management."
+            body="Lovina Sky is planned with controlled access, 24-hour security, estate lighting, road and pedestrian maintenance, landscape care and management of shared facilities."
+            note="Estate fees, facility-use standards, renovation controls, rental provisions and resident regulations will be set out in the estate management rules and relevant agreements."
+            className="md:mt-24"
+          />
+        </div>
+        <div className="container-page mt-16 flex flex-col gap-4 border-t border-border pt-10 sm:flex-row sm:items-center sm:justify-between md:mt-24">
+          <p className="max-w-xl text-body text-pretty text-muted-foreground">
+            Request the master plan, floor plans, price list, specifications, payment schedule, legal documents and managed-rental illustration.
+          </p>
+          <a href={askWa} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-sm font-medium link-draw">
+            Ask our sales team on WhatsApp <ArrowUpRightIcon className="size-4" />
+          </a>
+        </div>
+      </section>
     </>
+  );
+}
+
+function FeatureCard({
+  src,
+  alt,
+  label,
+  title,
+  lead,
+  body,
+  points,
+  note,
+  className,
+}: {
+  src: string;
+  alt: string;
+  label: string;
+  title: string;
+  lead: string;
+  body?: string;
+  points?: string[];
+  note?: string;
+  className?: string;
+}) {
+  return (
+    <Reveal as="article" className={className}>
+      <ScaleImage className="aspect-[4/5] rounded-xl">
+        <Image src={src} alt={alt} fill sizes="(min-width: 768px) 45vw, 100vw" className="object-cover" />
+      </ScaleImage>
+      <p className="mt-8 text-label">{label}</p>
+      <h3 className="mt-3 text-h2 text-balance">{title}</h3>
+      <p className="mt-5 text-lead text-pretty">{lead}</p>
+      {body && <p className="mt-4 text-body text-pretty text-muted-foreground">{body}</p>}
+      {points && (
+        <ul className="mt-6 grid border-t border-border">
+          {points.map((p) => (
+            <li key={p} className="flex gap-3 border-b border-border py-3 text-[0.9375rem]">
+              <CheckIcon className="mt-1 size-4 shrink-0 text-success" strokeWidth={2} aria-hidden="true" />
+              {p}
+            </li>
+          ))}
+        </ul>
+      )}
+      {note && <p className="mt-5 text-sm text-pretty text-muted-foreground">{note}</p>}
+    </Reveal>
   );
 }
