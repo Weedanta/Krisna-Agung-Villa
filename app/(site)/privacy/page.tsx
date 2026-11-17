@@ -12,29 +12,19 @@ export default async function PrivacyPage() {
   // Draft wording, to be reviewed by the client's legal adviser before launch (PRD OQ8).
   const text = `This policy explains what we do with the details you share with ${s.companyName} through this website.
 
-## What we collect
+## Messages through WhatsApp
 
-When you send an inquiry we receive your name, email address and message, and, if you choose to give them, your phone or WhatsApp number, country, budget, timeline and preferred viewing date. We also record your browser's time zone so we can suggest suitable times, and which property you asked about.
+The inquiry forms on this website do not send or store anything on our servers. When you press send, the form composes a message from what you typed (your name, and if you add them, your country, the villa type, a preferred visit date and your message) and opens WhatsApp with that message ready for you to send to our sales team.
 
-## Why we use it
-
-Only to answer your inquiry, arrange viewings and follow up on the property or properties you asked about. We do not sell your details or use them for unrelated marketing.
-
-## Where it is stored
-
-Inquiries are stored in our database hosted by Supabase and a notification is emailed to our team. Access is limited to our staff.
-
-## How long we keep it
-
-We keep inquiries for up to 24 months after our last contact with you, then delete them, unless a purchase or rental requires us to keep records for longer under Indonesian law.
+Nothing is shared until you send the message yourself in WhatsApp. Once you do, it is handled by WhatsApp under its own privacy policy, and our sales team uses it only to answer your inquiry and arrange a site visit.
 
 ## Your choices
 
-You can ask us at any time to see, correct or delete the details we hold about you by emailing ${s.email}. Your display-currency choice is stored only in your own browser.
+You can ask us at any time to delete our WhatsApp conversation with you by messaging us on WhatsApp at +${s.whatsapp}.
 
 ## Contact
 
-${s.companyName}, ${s.address}. Email: ${s.email}.`;
+${s.companyName}, ${s.address} WhatsApp: +${s.whatsapp}.`;
 
-  return <LegalPage title="Privacy policy" updated="12 October 2026" text={text} />;
+  return <LegalPage title="Privacy policy" updated="17 November 2026" text={text} />;
 }
