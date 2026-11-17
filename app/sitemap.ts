@@ -1,10 +1,10 @@
 import type { MetadataRoute } from "next";
-import { getPosts, getPublicProperties } from "@/lib/data";
+import { getPublicProperties } from "@/lib/data";
 import { absoluteUrl } from "@/lib/site";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [properties, posts] = await Promise.all([getPublicProperties(), getPosts()]);
-  const staticPages = ["/", "/properties", "/how-to-buy", "/faq", "/about", "/contact", "/blog", "/privacy", "/terms"];
+  const properties = await getPublicProperties();
+  const staticPages = ["/", "/properties", "/how-to-buy", "/about", "/contact", "/privacy", "/terms"];
 
   return [
     ...staticPages.map((path) => ({
@@ -21,6 +21,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         priority: 0.8,
         images: p.images.slice(0, 5).map((i) => i.url),
       })),
-    ...posts.map((p) => ({ url: absoluteUrl(`/blog/${p.slug}`), lastModified: p.publishedAt, changeFrequency: "yearly" as const, priority: 0.5 })),
   ];
 }
