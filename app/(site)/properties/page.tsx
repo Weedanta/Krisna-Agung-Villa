@@ -6,16 +6,15 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Reveal, SplitHeading } from "@/components/motion";
 import { PropertyCard } from "@/components/site/property-card";
-import { CatalogFilters } from "@/components/site/catalog-filters";
 import { applyFilters, filtersToSearchParams, hasActiveFilters, paginate, parseFilters, type CatalogFilters as Filters } from "@/lib/catalog";
 import { getAreas, getPublicProperties } from "@/lib/data";
 import type { Area, Property } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
-  title: "Villas & Land for Sale and Rent",
+  title: "The Cluster Collection: Villa Types",
   description:
-    "Browse villas and land in Lovina, Seririt, Singaraja and Munduk. Filter by budget, area, bedrooms and ownership. Every listing shows its legal status and costs.",
+    "Altura A, Altura B, Ravisha, Vespera and Aruna: five villa clusters at Lovina Sky, a planned 2.51-hectare estate in Lovina, North Bali.",
   alternates: { canonical: "/properties" },
 };
 
@@ -25,10 +24,10 @@ export default function PropertiesPage({ searchParams }: PageProps<"/properties"
       <section className="container-page pt-14 pb-10 md:pt-20 md:pb-14">
         <div className="grid gap-8 lg:grid-cols-12 lg:items-end lg:gap-12">
           <SplitHeading as="h1" trigger="load" className="text-display text-balance lg:col-span-8">
-            Villas and land in North Bali
+            The Cluster Collection
           </SplitHeading>
           <p className="max-w-md animate-rise text-lead text-pretty text-muted-foreground [animation-delay:300ms] lg:col-span-4 lg:justify-self-end lg:pb-3">
-            Every listing shows its title, legal documents, drive times and a cost estimate, so you can compare villas side by side before you fly.
+            Homes for different space, outlook and ownership preferences, from compact holiday villas to customisable residences.
           </p>
         </div>
       </section>
@@ -48,18 +47,23 @@ async function Results({ searchParams }: Pick<PageProps<"/properties">, "searchP
   const summary = (
     <p className="mr-3 text-sm text-muted-foreground tabular-nums" aria-live="polite">
       {page.total === 0
-        ? "No properties match these filters"
+        ? "No villas match these filters"
         : page.pageCount > 1
-          ? `${page.from}-${page.to} of ${page.total} properties`
+          ? `${page.from}-${page.to} of ${page.total} villa types`
           : page.total === 1
-            ? "1 property"
-            : `${page.total} properties`}
+            ? "1 villa type"
+            : `${page.total} villa types`}
     </p>
   );
 
   return (
     <div className="container-page pb-24 md:pb-32">
-      <CatalogFilters filters={filters} areas={areas} total={matched.length} summary={summary} />
+      <div className="flex flex-col gap-2 border-t border-border pt-6 sm:flex-row sm:items-baseline sm:justify-between">
+        {summary}
+        <p className="text-sm text-muted-foreground">
+          Unit numbers, types and availability must be aligned with the final master plan and confirmed inventory.
+        </p>
+      </div>
 
       {page.total === 0 ? (
         <EmptyState filters={filters} />
@@ -138,10 +142,9 @@ function EmptyState({ filters }: { filters: Filters }) {
   return (
     <Reveal className="mt-14 grid gap-10 border-t border-border pt-12 md:mt-20 lg:grid-cols-12">
       <div className="lg:col-span-7">
-        <h2 className="text-h2 text-balance">Nothing matches these filters yet</h2>
+        <h2 className="text-h2 text-balance">Nothing matches these filters</h2>
         <p className="mt-5 max-w-xl text-lead text-pretty text-muted-foreground">
-          New villas often reach us before they are listed. Widen the search, or tell us what you are looking for and we will let you know when
-          something fits.
+          Widen the search, or tell our sales team what you are looking for and we will suggest the villa type that best suits you.
         </p>
       </div>
       <div className="flex flex-col gap-8 lg:col-span-5 lg:pt-2">
