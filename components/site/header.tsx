@@ -5,7 +5,6 @@ import { useEffect, useState } from "react";
 import { ArrowUpRightIcon, MenuIcon, XIcon } from "lucide-react";
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Logo } from "./logo";
-import { CurrencySwitcher } from "./currency";
 import { NAV } from "./nav";
 import { cn } from "@/lib/utils";
 
@@ -39,7 +38,7 @@ export function Header({ overlay = false, whatsappHref }: { overlay?: boolean; w
         <Logo tone={light ? "light" : "dark"} />
 
         <nav aria-label="Main" className="hidden lg:block">
-          <ul className={cn("flex items-center gap-7 text-[0.9375rem]", light ? "text-background/85" : "text-foreground/80")}>
+          <ul className={cn("flex items-center gap-6 text-[0.9375rem]", light ? "text-background/85" : "text-foreground/80")}>
             {NAV.map((item) => (
               <li key={item.href}>
                 <Link href={item.href} className={cn("link-draw pb-0.5 transition-colors", light ? "hover:text-background" : "hover:text-foreground")}>
@@ -51,7 +50,6 @@ export function Header({ overlay = false, whatsappHref }: { overlay?: boolean; w
         </nav>
 
         <div className="flex items-center gap-1">
-          <CurrencySwitcher tone={light ? "light" : "dark"} />
           <Link
             href="/contact?intent=viewing"
             className={cn(
@@ -59,7 +57,7 @@ export function Header({ overlay = false, whatsappHref }: { overlay?: boolean; w
               light ? "bg-background text-foreground hover:bg-card" : "bg-foreground text-background hover:bg-primary-hover",
             )}
           >
-            Book a viewing
+            Site visit
             <ArrowUpRightIcon className="size-4" />
           </Link>
 
@@ -106,7 +104,7 @@ export function Header({ overlay = false, whatsappHref }: { overlay?: boolean; w
                 <div className="grid gap-3 text-base">
                   <SheetClose asChild>
                     <Link href="/contact?intent=viewing" className="inline-flex h-12 items-center justify-center rounded-full bg-background font-medium text-foreground">
-                      Book a viewing
+                      Arrange a site visit
                     </Link>
                   </SheetClose>
                   <a
