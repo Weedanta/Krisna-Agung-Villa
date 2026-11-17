@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRightIcon } from "lucide-react";
 import type { Area, Property } from "@/lib/types";
-import { formatArea, LISTING_LABEL, ownershipBadge, TYPE_LABEL } from "@/lib/labels";
+import { formatBuilding, formatLand, LISTING_LABEL, ownershipBadge, TYPE_LABEL } from "@/lib/labels";
 import { Price } from "./currency";
 import { cn } from "@/lib/utils";
 
@@ -35,7 +35,7 @@ function factLine(property: Property, areaName: string) {
     areaName,
     property.bedrooms !== null && `${property.bedrooms} bed`,
     property.bathrooms !== null && `${property.bathrooms} bath`,
-    property.landSizeM2 !== null && `${formatArea(property.landSizeM2)} land`,
+    property.landSizeM2 !== null && `${formatLand(property)} land`,
   ].filter(Boolean) as string[];
 }
 
@@ -135,9 +135,9 @@ export function PropertyCard({
             {(
               [
                 ["Bedrooms", property.bedrooms !== null ? String(property.bedrooms) : null],
-                ["Bathrooms", property.bathrooms !== null ? String(property.bathrooms) : null],
-                ["Building", formatArea(property.buildingSizeM2)],
-                ["Land", formatArea(property.landSizeM2)],
+                ["Building", formatBuilding(property)],
+                ["Land", formatLand(property)],
+                ["Planned units", property.plannedUnits ? String(property.plannedUnits) : null],
               ].filter(([, v]) => v !== null) as [string, string][]
             )
               .slice(0, 3)
