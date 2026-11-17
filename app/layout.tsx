@@ -26,12 +26,12 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Villa Krisna Agung | Villas and land in North Bali",
-    template: "%s | Villa Krisna Agung",
+    default: "Lovina Sky Villas & Residence | Lovina, North Bali",
+    template: "%s | Lovina Sky",
   },
   description:
-    "Villas and land in Lovina, Seririt, Singaraja and Munduk. Every listing shows ownership, legal documents, drive times and total costs up front.",
-  openGraph: { type: "website", siteName: "Villa Krisna Agung", locale: "en_GB" },
+    "Lovina Sky Villas & Residence: a planned 2.51-hectare estate of tropical villas in Lovina, North Bali. Your home. Your holiday. Your investment.",
+  openGraph: { type: "website", siteName: "Lovina Sky Villas & Residence", locale: "en_GB" },
   twitter: { card: "summary_large_image" },
 };
 
@@ -51,11 +51,11 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             "@type": "RealEstateAgent",
             name: settings.companyName,
             url: SITE_URL,
-            email: settings.email,
+            ...(settings.email ? { email: settings.email } : {}),
             telephone: `+${settings.whatsapp}`,
-            address: { "@type": "PostalAddress", streetAddress: settings.address, addressRegion: "Bali", addressCountry: "ID" },
-            areaServed: ["Lovina", "Seririt", "Singaraja", "Munduk"],
-            foundingDate: String(settings.foundedYear),
+            address: { "@type": "PostalAddress", streetAddress: settings.address, addressLocality: "Lovina", addressRegion: "Bali", addressCountry: "ID" },
+            areaServed: ["Lovina"],
+            parentOrganization: { "@type": "Organization", name: "PT Krisna Agung", foundingDate: String(settings.foundedYear) },
           }}
         />
         <SmoothScroll />

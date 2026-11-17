@@ -6,7 +6,7 @@ import { Logo } from "@/components/site/logo";
 import { Button } from "@/components/ui/button";
 import { LoginForm } from "@/components/admin/login-form";
 import { isDemoMode, isSupabaseConfigured } from "@/lib/supabase/env";
-import { photo, PHOTOS } from "@/lib/seed";
+import { image } from "@/lib/seed";
 
 export const metadata: Metadata = { title: "Sign in" };
 
@@ -52,7 +52,7 @@ export default function LoginPage({ searchParams }: PageProps<"/admin/login">) {
       </div>
 
       <div className="relative hidden overflow-hidden bg-surface-dark lg:block">
-        <Image src={photo(PHOTOS.timberLodgePool, 1800)} alt="" fill sizes="58vw" className="animate-kenburns object-cover" priority />
+        <Image src={image("ravishaPool")} alt="" fill sizes="58vw" className="animate-kenburns object-cover" priority />
         <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(120%_80%_at_0%_100%,rgb(22_20_18/0.55),transparent_60%)]" />
         <p className="absolute bottom-10 left-10 max-w-md text-[1.75rem] leading-[1.15] font-light tracking-[-0.03em] text-background xl:text-[2.125rem]">
           Answer every buyer question before they ask it.
