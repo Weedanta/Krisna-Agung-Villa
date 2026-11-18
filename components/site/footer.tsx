@@ -57,6 +57,11 @@ export function Footer({ settings }: { settings: SiteSettings }) {
             <a href={wa} target="_blank" rel="noopener noreferrer" className="link-draw w-fit hover:text-background">
               WhatsApp {formatPhone(settings.whatsapp)}
             </a>
+            {settings.email && (
+              <a href={`mailto:${settings.email}`} className="link-draw w-fit hover:text-background">
+                {settings.email}
+              </a>
+            )}
             <a href={mapsUrl} target="_blank" rel="noopener noreferrer" className="link-draw w-fit text-background/60 hover:text-background">
               {settings.address}
             </a>

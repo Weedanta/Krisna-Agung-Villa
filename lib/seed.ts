@@ -56,7 +56,7 @@ export const seedSettings: SiteSettings = {
   nib: "",
   foundedYear: 2009,
   whatsapp: "6281226621965",
-  email: "",
+  email: "info@lovinasky.com",
   address: "Singaraja–Seririt Main Road, Lovina, Buleleng, Bali. Directly opposite Ikan Bakar Tanjung Alam.",
   serviceHours: "",
   responsePromise: "",
