@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useRef, useState, type KeyboardEvent } from "react";
 import { ArrowLeftIcon, ArrowRightIcon } from "lucide-react";
-import { gsap, MOTION_OK, useGSAP } from "@/lib/gsap";
+import { useMotion } from "@/components/motion/use-motion";
 import type { Testimonial } from "@/lib/types";
 
 /** Position of each photo in the overlapping pile, by distance from the active one. */
@@ -20,21 +20,21 @@ export function TestimonialCarousel({ testimonials }: { testimonials: Testimonia
   const firstRun = useRef(true);
   const n = testimonials.length;
 
-  useGSAP(
-    () => {
+  useMotion(
+    quoteRef,
+    ({ gsap, MOTION_OK }, el) => {
       if (firstRun.current) {
         firstRun.current = false;
         return;
       }
-      const el = quoteRef.current;
-      if (!el) return;
       const mm = gsap.matchMedia();
       mm.add(MOTION_OK, () => {
         gsap.from(el.children, { y: 18, autoAlpha: 0, duration: 0.9, stagger: 0.06, ease: "expo.out" });
       });
       return () => mm.revert();
     },
-    { dependencies: [active], scope: quoteRef },
+    [active],
+    { eager: true },
   );
 
   if (n === 0) return null;

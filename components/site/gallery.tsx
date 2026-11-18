@@ -9,7 +9,7 @@ import "yet-another-react-lightbox/plugins/counter.css";
 import { ImagesIcon } from "lucide-react";
 import type { PropertyImage } from "@/lib/types";
 import { formatDate } from "@/lib/labels";
-import { gsap, MOTION_OK, useGSAP } from "@/lib/gsap";
+import { useMotion } from "@/components/motion/use-motion";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -21,10 +21,9 @@ export function Gallery({ images, title }: { images: PropertyImage[]; title: str
   const [index, setIndex] = useState(-1);
   const ref = useRef<HTMLDivElement>(null);
 
-  useGSAP(
-    () => {
-      const el = ref.current;
-      if (!el) return;
+  useMotion(
+    ref,
+    ({ gsap, MOTION_OK }, el) => {
       const mm = gsap.matchMedia();
       mm.add(MOTION_OK, () => {
         const zooms = gsap.utils.toArray<HTMLElement>("[data-zoom]", el);
@@ -46,7 +45,7 @@ export function Gallery({ images, title }: { images: PropertyImage[]; title: str
       });
       return () => mm.revert();
     },
-    { scope: ref },
+    [],
   );
 
   if (images.length === 0) return null;

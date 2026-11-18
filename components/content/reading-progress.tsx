@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, type ReactNode } from "react";
-import { gsap, MOTION_OK, useGSAP } from "@/lib/gsap";
+import { useMotion } from "@/components/motion/use-motion";
 
 /**
  * Thin bar along the top edge of the viewport that fills as the reader moves through the
@@ -12,11 +12,11 @@ export function ReadingProgress({ children, className }: { children: ReactNode; 
   const ref = useRef<HTMLDivElement>(null);
   const bar = useRef<HTMLDivElement>(null);
 
-  useGSAP(
-    () => {
-      const el = ref.current;
+  useMotion(
+    ref,
+    ({ gsap, MOTION_OK }, el) => {
       const fill = bar.current;
-      if (!el || !fill) return;
+      if (!fill) return;
       const mm = gsap.matchMedia();
       const track = (scrub: number | boolean) =>
         gsap.fromTo(
@@ -32,7 +32,8 @@ export function ReadingProgress({ children, className }: { children: ReactNode; 
       });
       return () => mm.revert();
     },
-    { scope: ref },
+    [],
+    { eager: true },
   );
 
   return (
