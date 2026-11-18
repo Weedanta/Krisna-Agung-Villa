@@ -48,10 +48,10 @@ export default async function HomePage() {
 
         <div className="container-page flex flex-1 flex-col items-center justify-center pt-36 pb-14 text-center md:pt-40">
           <p className="animate-rise text-sm tracking-[0.28em] text-background/80 uppercase">Lovina Sky · Villas &amp; Residence</p>
-          <SplitHeading as="h1" trigger="load" className="mx-auto mt-6 w-full max-w-6xl text-display text-balance">
+          <SplitHeading as="h1" trigger="load" delay={0.08} className="mx-auto mt-6 w-full max-w-6xl text-display text-balance">
             {headline}
           </SplitHeading>
-          <Reveal delay={0.45} y={20} className="mx-auto mt-7 flex max-w-2xl flex-col items-center">
+          <div className="mx-auto mt-7 flex max-w-2xl animate-rise flex-col items-center [animation-delay:200ms]">
             <p className="text-lead text-pretty text-background/85">{settings.hero.subheadline}</p>
             <div className="mt-10 flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
               <Link
@@ -72,7 +72,7 @@ export default async function HomePage() {
               <MapPinIcon className="size-4" strokeWidth={1.5} aria-hidden="true" />
               Singaraja–Seririt Main Road, Lovina, Buleleng, Bali
             </p>
-          </Reveal>
+          </div>
         </div>
       </section>
 

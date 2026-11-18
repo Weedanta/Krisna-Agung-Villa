@@ -1,8 +1,8 @@
 "use client";
 
 import { useRef, type ReactNode } from "react";
-import { gsap, MOTION_OK, useGSAP } from "@/lib/gsap";
 import { cn } from "@/lib/utils";
+import { useMotion } from "./use-motion";
 
 /**
  * Frame for a photograph that grows from 86% to full size as it enters, with a slow inner
@@ -11,10 +11,9 @@ import { cn } from "@/lib/utils";
 export function ScaleImage({ children, className, fadeOut = true }: { children: ReactNode; className?: string; fadeOut?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
 
-  useGSAP(
-    () => {
-      const el = ref.current;
-      if (!el) return;
+  useMotion(
+    ref,
+    ({ gsap, MOTION_OK }, el) => {
       const inner = el.querySelector<HTMLElement>("[data-scale-inner]");
       const mm = gsap.matchMedia();
       mm.add(MOTION_OK, () => {
@@ -28,7 +27,9 @@ export function ScaleImage({ children, className, fadeOut = true }: { children: 
       });
       return () => mm.revert();
     },
-    { scope: ref },
+    [fadeOut],
+    // Its scrub starts at "top bottom", so set it up a full screen ahead.
+    { rootMargin: "100% 0px" },
   );
 
   return (

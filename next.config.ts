@@ -26,10 +26,14 @@ const nextConfig: NextConfig = {
   experimental: {
     agentFeedback: true,
     agentUpgrade: "security",
+    // Tailwind output is small; inlining it removes the render-blocking stylesheet request.
+    inlineCss: true,
   },
   cacheComponents: true,
   partialPrefetching: true,
   images: {
+    // AVIF first: noticeably smaller brochure photos at the same visual quality.
+    formats: ["image/avif", "image/webp"],
     remotePatterns: [
       ...(supabaseHost
         ? [{ protocol: "https" as const, hostname: supabaseHost, pathname: "/storage/v1/object/public/**" }]

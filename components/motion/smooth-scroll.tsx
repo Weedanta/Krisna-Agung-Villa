@@ -1,35 +1,57 @@
 "use client";
 
 import { useEffect } from "react";
-import Lenis from "lenis";
-import { gsap, ScrollTrigger } from "@/lib/gsap";
+import { loadGsap } from "./use-motion";
 
-/** Inertial scrolling driven by GSAP's ticker so ScrollTrigger stays in sync. Off for reduced motion. */
+/**
+ * Inertial scrolling driven by GSAP's ticker so ScrollTrigger stays in sync. Off for reduced motion.
+ * Lenis and GSAP are fetched once the browser is idle after load, so they never compete with the
+ * first paint or hydration; until then the page scrolls natively.
+ */
 export function SmoothScroll() {
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const lenis = new Lenis({ lerp: 0.1, smoothWheel: true });
-    lenis.on("scroll", ScrollTrigger.update);
-    const tick = (time: number) => lenis.raf(time * 1000);
-    gsap.ticker.add(tick);
-    gsap.ticker.lagSmoothing(0);
+    let cancelled = false;
+    let teardown: (() => void) | undefined;
 
-    // In-page anchors (#inquire, #legal...) glide instead of jumping.
-    const onClick = (e: MouseEvent) => {
-      const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="#"]');
-      if (!a || a.getAttribute("href") === "#") return;
-      const target = document.querySelector(a.getAttribute("href")!);
-      if (!target) return;
-      e.preventDefault();
-      lenis.scrollTo(target as HTMLElement, { offset: -96 });
-      history.replaceState(null, "", a.getAttribute("href"));
+    const start = async () => {
+      const [{ default: Lenis }, { gsap, ScrollTrigger }] = await Promise.all([import("lenis"), loadGsap()]);
+      if (cancelled) return;
+      const lenis = new Lenis({ lerp: 0.1, smoothWheel: true });
+      lenis.on("scroll", ScrollTrigger.update);
+      const tick = (time: number) => lenis.raf(time * 1000);
+      gsap.ticker.add(tick);
+      gsap.ticker.lagSmoothing(0);
+
+      // In-page anchors (#inquire, #legal...) glide instead of jumping.
+      const onClick = (e: MouseEvent) => {
+        const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="#"]');
+        if (!a || a.getAttribute("href") === "#") return;
+        const target = document.querySelector(a.getAttribute("href")!);
+        if (!target) return;
+        e.preventDefault();
+        lenis.scrollTo(target as HTMLElement, { offset: -96 });
+        history.replaceState(null, "", a.getAttribute("href"));
+      };
+      document.addEventListener("click", onClick);
+
+      teardown = () => {
+        document.removeEventListener("click", onClick);
+        gsap.ticker.remove(tick);
+        lenis.destroy();
+      };
     };
-    document.addEventListener("click", onClick);
+
+    const useIdle = typeof window.requestIdleCallback === "function";
+    const handle = useIdle
+      ? window.requestIdleCallback(() => void start(), { timeout: 3000 })
+      : window.setTimeout(() => void start(), 1500);
 
     return () => {
-      document.removeEventListener("click", onClick);
-      gsap.ticker.remove(tick);
-      lenis.destroy();
+      cancelled = true;
+      if (useIdle) window.cancelIdleCallback(handle);
+      else window.clearTimeout(handle);
+      teardown?.();
     };
   }, []);
 

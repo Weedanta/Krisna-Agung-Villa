@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, type ElementType, type ReactNode } from "react";
-import { gsap, MOTION_OK, useGSAP } from "@/lib/gsap";
+import { useMotion } from "./use-motion";
 
 type RevealProps = {
   children: ReactNode;
@@ -19,10 +19,9 @@ type RevealProps = {
 export function Reveal({ children, as: Tag = "div", className, stagger, y = 32, delay = 0, start = "top 85%" }: RevealProps) {
   const ref = useRef<HTMLElement>(null);
 
-  useGSAP(
-    () => {
-      const el = ref.current;
-      if (!el) return;
+  useMotion(
+    ref,
+    ({ gsap, MOTION_OK }, el) => {
       const mm = gsap.matchMedia();
       mm.add(MOTION_OK, () => {
         const targets = stagger !== undefined ? Array.from(el.children) : el;
@@ -38,7 +37,7 @@ export function Reveal({ children, as: Tag = "div", className, stagger, y = 32, 
       });
       return () => mm.revert();
     },
-    { scope: ref },
+    [stagger, y, delay, start],
   );
 
   return (

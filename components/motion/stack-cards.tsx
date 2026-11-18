@@ -1,8 +1,8 @@
 "use client";
 
 import { Children, useRef, type ReactNode } from "react";
-import { gsap, MOTION_OK, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import { cn } from "@/lib/utils";
+import { useMotion } from "./use-motion";
 
 /**
  * Cards that slide up and stack on top of each other while scrolling. Each card stays pinned
@@ -13,10 +13,9 @@ export function StackCards({ children, className, top = 96 }: { children: ReactN
   const ref = useRef<HTMLDivElement>(null);
   const items = Children.toArray(children);
 
-  useGSAP(
-    () => {
-      const el = ref.current;
-      if (!el) return;
+  useMotion(
+    ref,
+    ({ gsap, ScrollTrigger, MOTION_OK }, el) => {
       const cards = gsap.utils.toArray<HTMLElement>("[data-stack-card]", el);
       const mm = gsap.matchMedia();
       mm.add(`${MOTION_OK} and (min-width: 768px)`, () => {
@@ -34,7 +33,8 @@ export function StackCards({ children, className, top = 96 }: { children: ReactN
       });
       return () => mm.revert();
     },
-    { scope: ref, dependencies: [items.length] },
+    [items.length, top],
+    { rootMargin: "100% 0px" },
   );
 
   return (

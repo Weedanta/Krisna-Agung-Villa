@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { ArrowUpRightIcon } from "lucide-react";
-import { gsap, MOTION_OK, useGSAP } from "@/lib/gsap";
+import { useMotion } from "@/components/motion/use-motion";
 import { formatDriveTime } from "@/lib/labels";
 
 export type AreaSlice = {
@@ -25,10 +25,9 @@ export function AreaAccordion({ areas }: { areas: AreaSlice[] }) {
   const [active, setActive] = useState(0);
   const ref = useRef<HTMLUListElement>(null);
 
-  useGSAP(
-    () => {
-      const el = ref.current;
-      if (!el) return;
+  useMotion(
+    ref,
+    ({ gsap, MOTION_OK }, el) => {
       const mm = gsap.matchMedia();
       mm.add(MOTION_OK, () => {
         gsap.from(el.children, {
@@ -42,7 +41,7 @@ export function AreaAccordion({ areas }: { areas: AreaSlice[] }) {
       });
       return () => mm.revert();
     },
-    { scope: ref },
+    [],
   );
 
   return (
