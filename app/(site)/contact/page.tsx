@@ -64,6 +64,16 @@ export default async function ContactPage({ searchParams }: PageProps<"/contact"
                     </a>
                   </dd>
                 </div>
+                {settings.email && (
+                  <div className="grid gap-1 border-t border-border py-6 sm:grid-cols-3 sm:gap-6">
+                    <dt className="text-label">Email</dt>
+                    <dd className="sm:col-span-2">
+                      <a href={`mailto:${settings.email}`} className="link-draw text-[0.9375rem] font-medium text-accent">
+                        {settings.email}
+                      </a>
+                    </dd>
+                  </div>
+                )}
                 <div className="grid gap-1 border-y border-border py-6 sm:grid-cols-3 sm:gap-6">
                   <dt className="text-label">On request</dt>
                   <dd className="text-[0.9375rem] text-pretty sm:col-span-2">

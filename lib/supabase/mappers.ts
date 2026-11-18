@@ -122,7 +122,7 @@ export function mapSettings(r: any, fallback: SiteSettings): SiteSettings {
     nib: r.nib ?? fallback.nib,
     foundedYear: r.founded_year ?? fallback.foundedYear,
     whatsapp: r.whatsapp ?? fallback.whatsapp,
-    email: r.email ?? fallback.email,
+    email: r.email || fallback.email,
     address: r.address ?? fallback.address,
     serviceHours: r.service_hours ?? fallback.serviceHours,
     responsePromise: r.response_promise ?? fallback.responsePromise,
