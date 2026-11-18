@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRightIcon, ArrowUpRightIcon, CheckIcon, MapPinIcon } from "lucide-react";
-import { InlineImage, Reveal, ScaleImage, ScrubText, SplitHeading } from "@/components/motion";
+import { Reveal, ScaleImage, ScrubText, SplitHeading } from "@/components/motion";
 import { HeroMedia } from "@/components/home/hero-media";
 import { FeaturedStack } from "@/components/home/featured-stack";
 import { NearbyList, nearbyFootnote } from "@/components/site/answer-blocks";
@@ -78,24 +78,24 @@ export default async function HomePage() {
 
       {/* Everyone deserves the opportunity (p. 2) */}
       <section className="section-y">
-        <div className="container-page grid gap-y-16 lg:grid-cols-12">
+        <div className="container-page grid gap-y-10 md:gap-y-16 lg:grid-cols-12">
           <div className="lg:col-span-10 lg:col-start-2">
             <p className="text-label">Everyone deserves the opportunity of a dreamed villa and residence</p>
-            <ScrubText text={STATEMENT} className="mt-6 text-h2 text-pretty" />
+            <ScrubText text={STATEMENT} className="mt-4 text-lead text-pretty md:mt-6 md:text-h2" />
           </div>
 
-          <Reveal as="dl" stagger={0.1} className="grid gap-x-10 gap-y-10 border-t border-border pt-10 sm:grid-cols-3 lg:col-span-10 lg:col-start-2">
-            <div className="flex flex-col-reverse gap-3">
-              <dt className="text-body text-muted-foreground">A planned estate in Lovina, Buleleng</dt>
-              <dd className="text-display tabular-nums">2.51 ha</dd>
+          <Reveal as="dl" stagger={0.1} className="grid gap-x-10 gap-y-6 border-t border-border pt-8 sm:grid-cols-3 sm:gap-y-10 sm:pt-10 lg:col-span-10 lg:col-start-2">
+            <div className="flex flex-col-reverse gap-1 sm:gap-3">
+              <dt className="text-sm text-muted-foreground sm:text-body">A planned estate in Lovina, Buleleng</dt>
+              <dd className="text-h2 tabular-nums sm:text-display">2.51 ha</dd>
             </div>
-            <div className="flex flex-col-reverse gap-3">
-              <dt className="text-body text-muted-foreground">Villa clusters, from compact holiday villas to customisable residences</dt>
-              <dd className="text-display tabular-nums">{clusters.length}</dd>
+            <div className="flex flex-col-reverse gap-1 sm:gap-3">
+              <dt className="text-sm text-muted-foreground sm:text-body">Villa clusters, from compact holiday villas to customisable residences</dt>
+              <dd className="text-h2 tabular-nums sm:text-display">{clusters.length}</dd>
             </div>
-            <div className="flex flex-col-reverse gap-3">
-              <dt className="text-body text-muted-foreground">Security and estate management behind a single gate</dt>
-              <dd className="text-display tabular-nums">24 h</dd>
+            <div className="flex flex-col-reverse gap-1 sm:gap-3">
+              <dt className="text-sm text-muted-foreground sm:text-body">Security and estate management behind a single gate</dt>
+              <dd className="text-h2 tabular-nums sm:text-display">24 h</dd>
             </div>
           </Reveal>
         </div>
@@ -148,10 +148,10 @@ export default async function HomePage() {
             </Reveal>
           </div>
 
-          <ScaleImage className="mt-12 aspect-[4/3] rounded-xl md:mt-16 md:aspect-[1752/897]">
+          <ScaleImage className="mt-12 aspect-[4/3] rounded-xl md:mt-16 md:aspect-[1176/664]">
             <Image
               src={image("masterPlan")}
-              alt="Lovina Sky master plan between the North Bali Sea and the rice fields, with the residence, sunrise and sunset villa areas"
+              alt="Lovina Sky master plan between the North Bali Sea and the rice fields, with the Aruna, Vespera, Altura A, Altura B and Ravisha villa clusters"
               fill
               sizes="100vw"
               className="object-cover"
@@ -304,9 +304,7 @@ export default async function HomePage() {
         <div className="container-page">
           <Reveal>
             <h2 className="max-w-6xl text-h1 text-balance">
-              Why North Bali: a calmer setting
-              <InlineImage src={image("whyNorthBali")} />
-              with a growing range of experiences
+              Why North Bali: a calmer setting with a growing range of experiences
             </h2>
           </Reveal>
           <div className="mt-14 grid gap-12 md:mt-20 lg:grid-cols-12 lg:gap-8">
