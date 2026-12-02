@@ -13,6 +13,6 @@ export const isDemoMode = !isSupabaseConfigured && process.env.NODE_ENV !== "pro
 export const PROPERTY_IMAGES_BUCKET = "property-images";
 
 export function storagePublicUrl(path: string): string {
-  if (/^https?:\/\//.test(path)) return path;
+  if (/^https?:\/\//.test(path) || path.startsWith("/")) return path;
   return `${SUPABASE_URL}/storage/v1/object/public/${PROPERTY_IMAGES_BUCKET}/${path}`;
 }

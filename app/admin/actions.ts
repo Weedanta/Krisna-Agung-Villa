@@ -149,7 +149,7 @@ export async function deleteImage(propertyId: string, imageId: string): Promise<
     .select("storage_path")
     .single();
   if (error) return { ok: false, message: `Could not remove photo: ${error.message}` };
-  if (img?.storage_path && !/^https?:\/\//.test(img.storage_path)) {
+  if (img?.storage_path && !/^https?:\/\//.test(img.storage_path) && !img.storage_path.startsWith("/")) {
     await supabase.storage.from(PROPERTY_IMAGES_BUCKET).remove([img.storage_path]);
   }
   await touchProperty(propertyId);
