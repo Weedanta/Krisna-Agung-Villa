@@ -40,6 +40,10 @@ type Values = {
   bathrooms: string;
   buildingSizeM2: string;
   landSizeM2: string;
+  landSizeFrom: boolean;
+  buildingSizeNote: string;
+  plannedUnits: string;
+  character: string;
   yearBuilt: string;
   furnishing: string;
   amenities: string[];
@@ -87,6 +91,10 @@ function initialValues(p: Property | null): Values {
     bathrooms: s(p?.bathrooms),
     buildingSizeM2: s(p?.buildingSizeM2),
     landSizeM2: s(p?.landSizeM2),
+    landSizeFrom: p?.landSizeFrom ?? false,
+    buildingSizeNote: p?.buildingSizeNote ?? "",
+    plannedUnits: s(p?.plannedUnits),
+    character: p?.character ?? "",
     yearBuilt: s(p?.yearBuilt),
     furnishing: p?.furnishing ?? "",
     amenities: p?.amenities ?? [],
@@ -285,6 +293,16 @@ export function PropertyForm({
                 <NumberField label="Year built" k="yearBuilt" values={values} set={set} err={err} />
                 <NumberField label="Building (m²)" k="buildingSizeM2" values={values} set={set} err={err} />
                 <NumberField label="Land (m²)" k="landSizeM2" values={values} set={set} err={err} />
+                <FormField label="Building size note" htmlFor="buildingSizeNote" error={err("buildingSizeNote")}>
+                  <Input
+                    id="buildingSizeNote"
+                    placeholder="e.g. Subject to design"
+                    value={values.buildingSizeNote}
+                    onChange={(e) => set("buildingSizeNote", e.target.value)}
+                    className={inputClass}
+                  />
+                </FormField>
+                <NumberField label="Planned units" k="plannedUnits" values={values} set={set} err={err} />
                 <FormField label="Furnishing" htmlFor="furnishing">
                   <NativeSelect id="furnishing" value={values.furnishing} onChange={(e) => set("furnishing", e.target.value)}>
                     <option value="">Not set</option>
@@ -294,7 +312,17 @@ export function PropertyForm({
                   </NativeSelect>
                 </FormField>
               </div>
+              <FormField label="Cluster character (home page table)" htmlFor="character" error={err("character")} className="mt-5">
+                <Input
+                  id="character"
+                  placeholder="e.g. Sunrise and rice-field views"
+                  value={values.character}
+                  onChange={(e) => set("character", e.target.value)}
+                  className={inputClass}
+                />
+              </FormField>
               <div className="mt-6 flex flex-wrap gap-8">
+                <ToggleField label="Land size is a starting size (“From …”)" checked={values.landSizeFrom} onChange={(v) => set("landSizeFrom", v)} />
                 <ToggleField label="Featured on the home page" checked={values.isFeatured} onChange={(v) => set("isFeatured", v)} />
                 <FormField label="Order" htmlFor="sortOrder" className="w-28">
                   <Input id="sortOrder" inputMode="numeric" value={values.sortOrder} onChange={(e) => set("sortOrder", e.target.value)} className={inputClass} />
@@ -561,7 +589,7 @@ export function PropertyForm({
   );
 }
 
-type NumericKey = "bedrooms" | "bathrooms" | "yearBuilt" | "buildingSizeM2" | "landSizeM2" | "leaseYearsLeft" | "rentalNightlyIdr" | "rentalOccupancyPct";
+type NumericKey = "plannedUnits" | "bedrooms" | "bathrooms" | "yearBuilt" | "buildingSizeM2" | "landSizeM2" | "leaseYearsLeft" | "rentalNightlyIdr" | "rentalOccupancyPct";
 
 function NumberField({
   label,
