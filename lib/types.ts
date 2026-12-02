@@ -89,6 +89,8 @@ export type Property = {
   buildingSizeNote?: string | null;
   /** Planned number of units of this villa type. */
   plannedUnits?: number | null;
+  /** One-line character of the cluster, shown in the home page collection table. */
+  character?: string | null;
   yearBuilt: number | null;
   furnishing: Furnishing | null;
   amenities: string[];
