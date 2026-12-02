@@ -45,8 +45,10 @@ remembered for the visit and added to the WhatsApp message as `Ref: instagram / 
 ## Connect Supabase
 
 1. Create a Supabase project (region `ap-southeast-1`, Singapore).
-2. Run `supabase/migrations/0001_init.sql` in the SQL editor (or `supabase db push`). It creates the tables,
-   Row Level Security policies, the `property-images` storage bucket and default settings.
+2. Run `supabase/migrations/0001_init.sql` and `0002_lovina_sky.sql` in the SQL editor (or `supabase db push`).
+   They create the tables, Row Level Security policies, the `property-images` storage bucket and the Lovina Sky
+   settings. Then run `supabase/seed.sql` to load the five villa clusters and brochure photos
+   (regenerate it from `lib/seed.ts` with `npm run db:seed-sql`).
 3. Copy `.env.example` to `.env.local` and fill in the URL, anon key and service-role key.
 4. Create the first admin: add a user in **Authentication → Users**, then run
    ```sql
