@@ -232,7 +232,7 @@ export default async function HomePage() {
                           {c.title.split(",")[0]}
                         </Link>
                       </th>
-                      <td className="py-4 pr-6 text-muted-foreground">{CLUSTER_CHARACTER[c.id] ?? c.summary}</td>
+                      <td className="py-4 pr-6 text-muted-foreground">{c.character ?? CLUSTER_CHARACTER[c.id] ?? c.summary}</td>
                       <td className="py-4 pr-6 tabular-nums">{formatLand(c) ?? "—"}</td>
                       <td className="py-4 pr-6 tabular-nums">{formatBuilding(c) ?? "—"}</td>
                       <td className="py-4 text-right tabular-nums">{c.plannedUnits ?? "—"}</td>
