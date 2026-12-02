@@ -1,23 +1,40 @@
 "use client";
 
-import { useEffect } from "react";
+import { usePathname } from "next/navigation";
+import { Suspense, useEffect, useRef } from "react";
+import type Lenis from "lenis";
 import { loadGsap } from "./use-motion";
 
 /**
- * Inertial scrolling driven by GSAP's ticker so ScrollTrigger stays in sync. Off for reduced motion.
+ * Inertial scrolling driven by GSAP's ticker so ScrollTrigger stays in sync. Off for reduced motion
+ * and on /admin (where forms, tables and sticky chrome work better with native scrolling).
  * Lenis and GSAP are fetched once the browser is idle after load, so they never compete with the
  * first paint or hydration; until then the page scrolls natively.
  */
 export function SmoothScroll() {
+  return (
+    <Suspense fallback={null}>
+      <SmoothScrollInner />
+    </Suspense>
+  );
+}
+
+function SmoothScrollInner() {
+  const pathname = usePathname();
+  const disabled = pathname?.startsWith("/admin") ?? false;
+  const lenisRef = useRef<Lenis | null>(null);
+
   useEffect(() => {
+    if (disabled) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let cancelled = false;
     let teardown: (() => void) | undefined;
 
     const start = async () => {
-      const [{ default: Lenis }, { gsap, ScrollTrigger }] = await Promise.all([import("lenis"), loadGsap()]);
+      const [{ default: LenisCtor }, { gsap, ScrollTrigger }] = await Promise.all([import("lenis"), loadGsap()]);
       if (cancelled) return;
-      const lenis = new Lenis({ lerp: 0.1, smoothWheel: true });
+      const lenis = new LenisCtor({ lerp: 0.1, smoothWheel: true, allowNestedScroll: true });
+      lenisRef.current = lenis;
       lenis.on("scroll", ScrollTrigger.update);
       const tick = (time: number) => lenis.raf(time * 1000);
       gsap.ticker.add(tick);
@@ -39,6 +56,7 @@ export function SmoothScroll() {
         document.removeEventListener("click", onClick);
         gsap.ticker.remove(tick);
         lenis.destroy();
+        lenisRef.current = null;
       };
     };
 
@@ -53,7 +71,13 @@ export function SmoothScroll() {
       else window.clearTimeout(handle);
       teardown?.();
     };
-  }, []);
+  }, [disabled]);
+
+  // Recalculate scroll limits immediately when navigating between public routes.
+  useEffect(() => {
+    if (disabled) return;
+    lenisRef.current?.resize();
+  }, [pathname, disabled]);
 
   return null;
 }
