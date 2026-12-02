@@ -67,8 +67,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const settings = await getSettings();
 
   return (
-    <html lang="en" className={`${geist.variable} ${geistMono.variable} h-full`}>
-      <body className="flex min-h-full flex-col">
+    <html lang="en" className={`${geist.variable} ${geistMono.variable}`}>
+      <body className="flex min-h-svh flex-col">
         <JsonLd data={siteGraph(settings)} />
         <SmoothScroll />
         <CurrencyProvider rates={settings.fxRates}>

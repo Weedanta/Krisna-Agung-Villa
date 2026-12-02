@@ -53,7 +53,7 @@ export const inputClass =
   "h-11 w-full rounded-md border border-input bg-card px-3.5 text-[0.9375rem] outline-none transition-colors placeholder:text-muted-foreground/70 hover:border-foreground/25 focus-visible:border-foreground focus-visible:ring-3 focus-visible:ring-accent/15 aria-invalid:border-destructive md:text-sm";
 
 export const textareaClass =
-  "rounded-md border-input bg-card px-3.5 py-3 text-[0.9375rem] leading-relaxed transition-colors hover:border-foreground/25 focus-visible:border-foreground focus-visible:ring-3 focus-visible:ring-accent/15 md:text-sm";
+  "field-sizing-fixed overflow-y-auto resize-y rounded-md border-input bg-card px-3.5 py-3 text-[0.9375rem] leading-relaxed transition-colors hover:border-foreground/25 focus-visible:border-foreground focus-visible:ring-3 focus-visible:ring-accent/15 md:text-sm";
 
 export function NativeSelect({ className, children, ...props }: ComponentProps<"select">) {
   return (
