@@ -40,9 +40,27 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# agent workspace
+# AI workspace and agent instructions
 /.superpowers/
+/.claude/
+/graphify-out/
+/AGENTS.md
+/CLAUDE.md
 
-# private business documents (invoices, offers, client letters)
-/docs/privat/
-/docs/surat-*
+# internal documents
+/docs/
+
+# database schema, policies and seed SQL
+/supabase/
+/scripts/generate-seed-sql.ts
+*.sql
+
+# credentials
+*.key
+*.p12
+*.pfx
+service-account*.json
+credentials*.json
+
+# Git Bash crash dumps
+*.stackdump
