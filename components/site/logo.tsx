@@ -12,7 +12,7 @@ export function Logo({ tone = "dark", className }: { tone?: "dark" | "light"; cl
         className,
       )}
     >
-      <span className="text-[1.0625rem] font-medium tracking-[0.14em]">LOVINA SKY</span>{" "}
+      <span className="font-display text-[1.0625rem] tracking-[0.1em]">LOVINA SKY</span>{" "}
       <span className={cn("mt-1 text-[0.625rem] tracking-[0.22em] uppercase", tone === "light" ? "text-background/60" : "text-muted-foreground")}>
         Villas &amp; Residence
       </span>
