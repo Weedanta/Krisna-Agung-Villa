@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Marcellus } from "next/font/google";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/sonner";
 import { CurrencyProvider } from "@/components/site/currency";
@@ -22,6 +22,14 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
   weight: ["400"],
   variable: "--font-geist-mono",
+  display: "swap",
+});
+
+/** Wordmark and large headings, close to the serif logo in the brochure. Body text stays Geist. */
+const marcellus = Marcellus({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-marcellus",
   display: "swap",
 });
 
@@ -67,7 +75,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const settings = await getSettings();
 
   return (
-    <html lang="en" className={`${geist.variable} ${geistMono.variable}`}>
+    <html lang="en" className={`${geist.variable} ${geistMono.variable} ${marcellus.variable}`}>
       <body className="flex min-h-svh flex-col">
         <JsonLd data={siteGraph(settings)} />
         <SmoothScroll />

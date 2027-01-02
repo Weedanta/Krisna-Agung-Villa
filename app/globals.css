@@ -5,8 +5,8 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
-  Design v2 (docs/DESIGN-V2.md). One family (Geist), warm stone neutrals, a single laterite
-  accent used sparingly. Contrast checked: ink 15.6:1, muted 5.0:1, accent 5.6:1 on bone.
+  Design v2 (docs/DESIGN-V2.md). Geist for text, Marcellus for the wordmark and large headings,
+  warm stone neutrals, a single laterite accent used sparingly. Contrast checked: ink 15.6:1, muted 5.0:1, accent 5.6:1 on bone.
 */
 :root {
   --background: #f3efe8; /* bone */
@@ -95,7 +95,7 @@
 
   --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
-  --font-display: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-marcellus), Georgia, serif;
   --font-heading: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
 
   --radius-sm: calc(var(--radius) * 0.6);
@@ -177,26 +177,29 @@ html.lenis body {
 }
 
 /*
-  Type scale. Display sizes are light and tightly tracked; never italic, never uppercase
+  Type scale. Display, h1 and h2 use Marcellus, which has one weight; never italic, never uppercase
   labels above headings (no "eyebrows").
 */
 @utility text-display {
-  font-weight: 300;
-  font-size: clamp(3rem, 1.6rem + 5.2vw, 6.5rem);
-  line-height: 0.98;
-  letter-spacing: -0.045em;
+  @apply font-display;
+  font-weight: 400;
+  font-size: clamp(2.5rem, 1.45rem + 4.2vw, 5.25rem);
+  line-height: 1.06;
+  letter-spacing: -0.015em;
 }
 @utility text-h1 {
-  font-weight: 300;
-  font-size: clamp(2.5rem, 1.6rem + 3.4vw, 4.75rem);
-  line-height: 1;
-  letter-spacing: -0.04em;
+  @apply font-display;
+  font-weight: 400;
+  font-size: clamp(2.125rem, 1.4rem + 2.8vw, 4rem);
+  line-height: 1.08;
+  letter-spacing: -0.015em;
 }
 @utility text-h2 {
-  font-weight: 300;
-  font-size: clamp(2rem, 1.45rem + 2.2vw, 3.5rem);
-  line-height: 1.05;
-  letter-spacing: -0.035em;
+  @apply font-display;
+  font-weight: 400;
+  font-size: clamp(1.75rem, 1.3rem + 1.8vw, 3rem);
+  line-height: 1.12;
+  letter-spacing: -0.01em;
 }
 @utility text-h3 {
   font-weight: 400;
